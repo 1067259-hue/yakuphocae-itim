@@ -390,21 +390,21 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <!-- Left: Studio Pitch Monitor & Real-Time Pitch Trace -->
         <div class="lg:col-span-7 studio-card rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="min-w-0">
               <h1 class="text-base font-bold text-white flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-jakleo-gold"></span>
-                Canlı Akustik &amp; Nefes Monitörü
+                <span class="w-2 h-2 rounded-full bg-jakleo-gold shrink-0"></span>
+                <span class="truncate">Canlı Akustik &amp; Nefes Monitörü</span>
               </h1>
-              <p id="coach-instrument-desc" class="text-[11px] text-slate-400 mt-0.5"></p>
+              <p id="coach-instrument-desc" class="text-[11px] text-slate-400 mt-0.5 truncate"></p>
             </div>
-            <div class="flex items-center gap-2">
-              <label class="cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 flex items-center gap-1 transition">
-                <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-jakleo-sky"></i>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 flex items-center gap-1 transition whitespace-nowrap shrink-0">
+                <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-jakleo-sky shrink-0"></i>
                 <span>Kayıt Analizi</span>
                 <input id="coach-audio-upload" type="file" accept="audio/*" capture="microphone" class="hidden" />
               </label>
-              <span id="live-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/90 text-slate-300 border border-white/10">Beklemede</span>
+              <span id="live-status-badge" class="w-[126px] text-center whitespace-nowrap truncate px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/90 text-slate-300 border border-white/10 shrink-0">Beklemede</span>
             </div>
           </div>
 
@@ -2489,7 +2489,7 @@
         if (lockedFreq > 0) {
           if (lockPill) {
             lockPill.textContent = 'Ana Ses Kilitlendi ✓';
-            lockPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-jakleo-emerald/20 text-emerald-300';
+            lockPill.className = 'w-[168px] text-center whitespace-nowrap shrink-0 text-[10px] font-bold px-2 py-0.5 rounded bg-jakleo-emerald/20 text-emerald-300';
           }
           freq = lockedFreq;
           const midiFloat = freqToMidiFloat(freq);
@@ -2524,11 +2524,11 @@
           state.traceHistory.push(null);
           if (state.traceHistory.length > 140) state.traceHistory.shift();
           const curDb = rms > 0.0001 ? Math.max(-60, Math.round(20 * Math.log10(rms))) : -60;
-          document.getElementById('live-status-badge').textContent = state.micActive ? 'Çalgı Sesi Bekleniyor' : 'Beklemede';
+          document.getElementById('live-status-badge').textContent = state.micActive ? 'Ses Bekleniyor' : 'Beklemede';
           document.getElementById('rms-meter-label').textContent = state.micActive ? `dB: ${curDb}` : 'dB: -∞';
           if (lockPill) {
             lockPill.textContent = state.micActive ? 'Ortam Gürültüsü Filtreleniyor' : 'Beklemede';
-            lockPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+            lockPill.className = 'w-[168px] text-center whitespace-nowrap shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
           }
           if (nowMs - state.lastLockTime > 650 && state.lockedMidi !== null) {
             state.lockedMidi = null;
