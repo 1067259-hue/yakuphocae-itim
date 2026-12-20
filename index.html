@@ -666,6 +666,16 @@
             </div>
           </div>
           <div id="makam-example-notes" class="flex flex-wrap items-center gap-1.5"></div>
+          <div class="pt-3 mt-1 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-jakleo-panel/80 border border-white/10 rounded-xl p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-jakleo-goldLight mb-1.5">Bu Makamdan Bilinen Örnek Eserler</div>
+              <ul id="makam-repertoire-list" class="text-xs text-slate-200 space-y-1"></ul>
+            </div>
+            <div class="bg-jakleo-panel/80 border border-white/10 rounded-xl p-3">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-jakleo-sky mb-1.5">Hocanın Mini Bilgisi</div>
+              <p id="makam-mini-info" class="text-xs text-slate-300 leading-relaxed">--</p>
+            </div>
+          </div>
         </div>
 
         <!-- Makama ve Seçilen Karara Uyumlu Canlı Akor Eşliği -->
@@ -691,7 +701,7 @@
             </div>
           </div>
           <!-- Eşlik Çalgısı, Tarz (Arpej/Pad/Ritmik) ve Ölçü Seçenekleri -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-jakleo-panel/80 border border-white/10 rounded-xl p-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-jakleo-panel/80 border border-white/10 rounded-xl p-3">
             <label class="flex flex-col gap-1 text-[10px] text-slate-400">
               <span>Eşlik Çalgısı</span>
               <select id="makam-back-inst" class="bg-jakleo-bg border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white">
@@ -775,6 +785,7 @@
           <div>
             <span class="text-[10px] uppercase tracking-wider text-jakleo-gold font-bold">Kuruluş Mantığı &amp; Aralıklar</span>
             <p id="scale-theory-desc" class="text-xs sm:text-sm text-slate-300 mt-0.5"></p>
+            <div id="scale-mini-tip" class="mt-2 px-3 py-2 rounded-lg bg-jakleo-bg/70 border border-jakleo-gold/25 text-xs text-slate-300 leading-relaxed"></div>
           </div>
           <div id="scale-formula-badges" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -887,7 +898,7 @@
             <span class="text-[10px] text-slate-400">Çok Çalgılı Stüdyo Eşliği</span>
           </div>
           <!-- Eşlik Çalgısı, Tarz (Arpej/Pad/Ritmik) ve Ölçü Seçenekleri -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-jakleo-panel/80 border border-white/10 rounded-xl p-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-jakleo-panel/80 border border-white/10 rounded-xl p-3">
             <label class="flex flex-col gap-1 text-[10px] text-slate-400">
               <span>Eşlik Çalgısı</span>
               <select id="scale-back-inst" class="bg-jakleo-bg border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white">
@@ -1237,7 +1248,10 @@
             <line x1="24" y1="90" x2="436" y2="90" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.4" />
             <line x1="24" y1="106" x2="436" y2="106" stroke="#94a3b8" stroke-opacity="0.45" stroke-width="1.4" />
             <!-- Sol Anahtarı -->
-            <text x="34" y="104" font-size="82" fill="#e2e8f0" font-family="Georgia, serif">&#119070;</text>
+            <g id="staff-treble-clef" transform="translate(36, 16) scale(0.92)" fill="none" stroke="#e2e8f0" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M26 118 C14 118 11 108 16 102 C21 97 29 101 27 109 C25 116 16 117 16 117 M25 116 L25 18 C25 8 34 4 38 11 C42 19 35 33 22 46 C10 58 6 72 12 85 C18 98 36 101 44 90 C50 81 45 67 34 65 C24 63 18 71 21 80 C23 86 30 88 34 84" stroke-width="3.2" />
+              <circle cx="29" cy="80" r="2.2" fill="#d4af37" stroke="none" />
+            </g>
             <!-- Ek Çizgiler -->
             <line id="staff-ledger-low" x1="196" y1="122" x2="244" y2="122" stroke="#cbd5e1" stroke-width="1.6" style="display:none;" />
             <line id="staff-ledger-high" x1="196" y1="26" x2="244" y2="26" stroke="#cbd5e1" stroke-width="1.6" style="display:none;" />
@@ -1493,33 +1507,59 @@
     };
 
     const TURKISH_MAKAMS = {
-      rast: { name: 'Rast', homeRoot: 7, homePerde: 'Rast (Sol)', komas: [0, 9, 17, 22, 31, 40, 48, 53], formula: 'T-K-S-T | T-K-S', perdeNames: ['Rast', 'Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Rast 5’lisi + Rast 4’lüsü', komaTip: '3. (Segâh) ve 7. (Eviç) dereceleri ~1 koma (-18¢) yumuşak üfle.', exampleTitle: 'Basit Rast Seyir Örneği', exampleDesc: 'Rast’tan çıkıp Güçlü (Nevâ) üzerinde durakladıktan sonra karara inen temel cümle.', exampleSteps: [0, 1, 2, 3, 4, 3, 2, 1, 0] },
-      ussak: { name: 'Uşşâk', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 31, 35, 44, 53], formula: 'K-S-T | T-B-T-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'Çıkıcı', yapi: 'Uşşâk 4’lüsü + Bûselik 5’lisi', komaTip: '2. derece (Segâh) ~1.5 koma pestir; inerken yumuşak üfle.', exampleTitle: 'Basit Uşşâk Etüdü', exampleDesc: 'Dügâh-Segâh-Çargâh-Nevâ 4’lüsünde gezinen en temel Uşşâk kalıbı.', exampleSteps: [0, 1, 2, 3, 4, 3, 2, 1, 0] },
-      hicaz: { name: 'Hicâz', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 40, 48, 53], formula: 'S-A12-S | T-K-S-T', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 4’lüsü + Rast 5’lisi', komaTip: '2. ve 3. derece arasındaki 12 komalık Artık İkili (A12) Hicaz’ın imza sesidir.', exampleTitle: 'Basit Hicâz Taksim Motifi', exampleDesc: 'Güçlü (Nevâ) civarından başlayıp A12 aralığıyla Dügâh’ta karar veren kolay cümle.', exampleSteps: [3, 4, 3, 2, 1, 2, 1, 0] },
-      huseyni: { name: 'Hüseynî', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 31, 39, 44, 53], formula: 'K-S-T-T | K-S-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Hüseynî 5’lisi + Uşşâk 4’lüsü', komaTip: 'Güçlü 5. derece (Hüseynî) üzerinde bolca kalış yap.', exampleTitle: 'Basit Hüseynî Türkü Motifi', exampleDesc: 'Hüseynî (5. derece) vurgusuyla başlayan tipik Anadolu ezgi cümlesi.', exampleSteps: [4, 5, 4, 3, 2, 3, 1, 0] },
-      nihavend: { name: 'Nihâvend', homeRoot: 7, homePerde: 'Rast (Sol)', komas: [0, 9, 13, 22, 31, 35, 48, 53], formula: 'T-B-T-T | B-A12-S', perdeNames: ['Rast', 'Dügâh', 'Kürdî', 'Çargâh', 'Nevâ', 'Nim Hisar', 'Eviç', 'Gerdâniye'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Bûselik 5’lisi + Hicâz/Kürdî 4’lüsü', komaTip: 'Koma gerektirmez; başlangıç için en akıcı Türk müziği makamıdır.', exampleTitle: 'Basit Nihâvend Melodisi', exampleDesc: 'Rast kararında minör karakterli, kulağa hemen tanıdık gelen başlangıç cümlesi.', exampleSteps: [0, 2, 3, 4, 5, 4, 2, 1, 0] },
-      kurdi: { name: 'Kürdî', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 4, 13, 22, 31, 35, 44, 53], formula: 'B-T-T | T-B-T-T', perdeNames: ['Dügâh', 'Kürdî', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'Çıkıcı', yapi: 'Kürdî 4’lüsü + Bûselik 5’lisi', komaTip: '2. derece karar sesinden sadece 4 koma (Bakiye) tizdir.', exampleTitle: 'Basit Kürdî Cümlesi', exampleDesc: '2. dereceden karara yarım ses inişle yumuşak kapanış yapan kolay etüt.', exampleSteps: [3, 2, 1, 2, 3, 2, 1, 0] },
-      buselik: { name: 'Bûselik', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 9, 13, 22, 31, 35, 44, 53], formula: 'T-B-T-T | B-T-T', perdeNames: ['Dügâh', 'Bûselik', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Bûselik 5’lisi + Kürdî 4’lüsü', komaTip: 'Doğal minöre çok yakındır; 2. derece natürel Bûselik perdesidir.', exampleTitle: 'Basit Bûselik Etüdü', exampleDesc: 'Dügâh’tan Hüseynî’ye temiz çıkış ve karara yumuşak dönüş.', exampleSteps: [0, 1, 2, 4, 3, 2, 1, 0] },
-      cargah: { name: 'Çargâh', homeRoot: 0, homePerde: 'Çargâh (Do)', komas: [0, 9, 18, 22, 31, 40, 49, 53], formula: 'T-T-B-T | T-T-B', perdeNames: ['Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer', 'Tiz Bûselik', 'Tiz Çargâh'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Çargâh 5’lisi + Çargâh 4’lüsü', komaTip: 'Parlak majör karakterlidir; akort ve parmak açma için idealdir.', exampleTitle: 'Basit Çargâh Cümlesi', exampleDesc: 'Do-Re-Mi-Fa-Sol aralığında temiz entonasyon ve nefes açma örneği.', exampleSteps: [0, 1, 2, 3, 4, 2, 1, 0] },
-      neva: { name: 'Nevâ', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 31, 40, 48, 53], formula: 'K-S-T | T-K-S-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Uşşâk 4’lüsü + Rast 5’lisi', komaTip: 'Üst bölgesi Rast gibi parlak, alt bölgesi Uşşâk gibi hüzünlüdür.', exampleTitle: 'Basit Nevâ Seyir Örneği', exampleDesc: 'Nevâ merkezinden yukarı Rast’a açılıp Uşşâk’la Dügâh’a inen zarif cümle.', exampleSteps: [3, 4, 5, 4, 3, 2, 1, 0] },
-      humayun: { name: 'Hümâyun', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 35, 44, 53], formula: 'S-A12-S | T-B-T-T', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 4’lüsü + Bûselik 5’lisi', komaTip: 'Hicâz’dan farkı 6. derecenin (Acem) pes olmasıdır; daha yumuşak tınlar.', exampleTitle: 'Basit Hümâyun Cümlesi', exampleDesc: 'Acem rengini duyurup Hicâz 4’lüsüyle karara inen kısa motif.', exampleSteps: [3, 5, 4, 3, 2, 1, 0] },
-      uzzal: { name: 'Uzzâl', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 39, 44, 53], formula: 'S-A12-S-T | K-S-T', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 5’lisi + Uşşâk 4’lüsü', komaTip: 'Hicâz ailesindendir ama güçlüsü 5. derecedir (Hüseynî).', exampleTitle: 'Basit Uzzâl Motifi', exampleDesc: '5. derece üzerinde baskı yapıp Hicâz 5’lisiyle inen cümle.', exampleSteps: [4, 5, 4, 3, 2, 1, 0] },
-      zirgule: { name: 'Zirgüleli Hicâz', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 36, 48, 53], formula: 'S-A12-S-T | S-A12-S', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Dik Hisar', 'Eviç', 'Muhayyer'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 5’lisi + Hicâz 4’lüsü', komaTip: 'Hem altta hem üstte Hicâz aralığı bulunur; dramatik tınlar.', exampleTitle: 'Basit Zirgüleli Hicâz Etüdü', exampleDesc: 'İki Hicâz bölgesini birleştiren etkileyici kısa seyir.', exampleSteps: [4, 5, 6, 5, 4, 2, 1, 0] },
-      karcigar: { name: 'Karcığar', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 27, 39, 44, 53], formula: 'K-S-T | S-A12-S-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hisar', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Uşşâk 4’lüsü + Hicâz 5’lisi', komaTip: 'Nevâ üzerinde Hicâz rengi duyulur, aşağı inince Uşşâk’a dönüşür.', exampleTitle: 'Basit Karcığar Örneği', exampleDesc: 'Nevâ’daki Hicâz çeşnisinden Uşşâk kararına geçen klasik motif.', exampleSteps: [3, 4, 5, 4, 3, 2, 1, 0] },
-      suzinak: { name: 'Basit Sûzinâk', homeRoot: 7, homePerde: 'Rast (Sol)', komas: [0, 9, 17, 22, 31, 36, 48, 53], formula: 'T-K-S-T | S-A12-S', perdeNames: ['Rast', 'Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Dik Hisar', 'Eviç', 'Gerdâniye'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Rast 5’lisi + Hicâz 4’lüsü', komaTip: 'Alt 5’li neşeli Rast, üst 4’lü duygusal Hicâz’dır.', exampleTitle: 'Basit Sûzinâk Etüdü', exampleDesc: 'Rast çıkışından sonra Nevâ üzerinde Hicâz rengini gösteren kısa etüt.', exampleSteps: [0, 2, 4, 5, 6, 5, 4, 2, 0] }
+      rast: { name: 'Rast', homeRoot: 7, homePerde: 'Rast (Sol)', komas: [0, 9, 17, 22, 31, 40, 48, 53], formula: 'T-K-S-T | T-K-S', perdeNames: ['Rast', 'Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Rast 5’lisi + Rast 4’lüsü', komaTip: '3. (Segâh) ve 7. (Eviç) dereceleri ~1 koma (-18¢) yumuşak üfle; inerken Eviç yerine Acem (Fa) sık duyulur.', exampleTitle: 'Basit Rast Seyir Örneği', exampleDesc: 'Rast’tan çıkıp Güçlü (Nevâ) üzerinde durakladıktan sonra karara inen temel cümle.', exampleSteps: [0, 1, 2, 3, 4, 3, 2, 1, 0], repertoire: ['Eski Dostlar', 'Açılan Bir Gül Gibi', 'Ben Küskünüm Feleğe'], miniInfo: 'Türk müziğinin "makamların anası" sayılır; ferah, huzurlu ve dengeli bir karakter verir. İnerken 7. derecede Acem (Fa natürel) kullanmak çok yaygındır.' },
+      ussak: { name: 'Uşşâk', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 31, 35, 44, 53], formula: 'K-S-T | T-B-T-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'Çıkıcı', yapi: 'Uşşâk 4’lüsü + Bûselik 5’lisi', komaTip: '2. derece (Segâh) ~1.5 koma pestir; Dügâh’a (La) inerken yumuşakça çek.', exampleTitle: 'Basit Uşşâk Etüdü', exampleDesc: 'Dügâh-Segâh-Çargâh-Nevâ 4’lüsünde gezinen en temel Uşşâk kalıbı.', exampleSteps: [0, 1, 2, 3, 4, 3, 2, 1, 0], repertoire: ['Gamzedeyim Deva Bulmam', 'Alişimin Kaşları Kare', 'Ayva Çiçek Açmış'], miniInfo: 'Hem Türk Sanat Müziği hem de Anadolu türkülerinin en sevilen makamlarındandır. 2. derecedeki sıcak koma, makama o tanıdık içli duyguyu verir.' },
+      hicaz: { name: 'Hicâz', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 39, 44, 53], formula: 'S-A12-S | T-K-S-T', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 4’lüsü + Rast 5’lisi', komaTip: '2. ve 3. derece arasındaki 12 komalık Artık İkili (A12) Hicaz’ın imza sesidir.', exampleTitle: 'Basit Hicâz Taksim Motifi', exampleDesc: 'Güçlü (Nevâ) civarından başlayıp A12 aralığıyla Dügâh’ta karar veren kolay cümle.', exampleSteps: [3, 4, 3, 2, 1, 2, 1, 0], repertoire: ['Bir Bahar Akşamı Rastladım Size', 'Senede Bir Gün', 'Erkilet Güzeli (Hicaz Türkü)'], miniInfo: 'Klarnet ve nefesli sazlarda en etkileyici duyulan makamlardandır. Üst bölgedeki Rast 5’lisi (Nevâ–Hüseynî–Eviç–Gerdâniye) makama parlaklık katar.' },
+      huseyni: { name: 'Hüseynî', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 31, 39, 44, 53], formula: 'K-S-T-T | K-S-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Hüseynî 5’lisi + Uşşâk 4’lüsü', komaTip: 'Güçlü 5. derece (Hüseynî) üzerinde bolca kalış yap; Uşşâk’tan farkı 5. derece vurgusudur.', exampleTitle: 'Basit Hüseynî Türkü Motifi', exampleDesc: 'Hüseynî (5. derece) vurgusuyla başlayan tipik Anadolu ezgi cümlesi.', exampleSteps: [4, 5, 4, 3, 2, 3, 1, 0], repertoire: ['Çeçen Kızı (Tanburi Cemil Bey)', 'Zeytin Gözlüm Sana Meylim Nedendir', 'Yanık Ömer'], miniInfo: 'Anadolu halk müziğinde "Kerem ayağı"na en yakın makamdır. Uşşâk ile çok akrabadır ama ezgi Hüseynî (5. derece) etrafında dolaşmayı sever.' },
+      nihavend: { name: 'Nihâvend', homeRoot: 7, homePerde: 'Rast (Sol)', komas: [0, 9, 13, 22, 31, 35, 44, 53], formula: 'T-B-T-T | B-T-T', perdeNames: ['Rast', 'Dügâh', 'Kürdî', 'Çargâh', 'Nevâ', 'Nim Hisar', 'Acem', 'Gerdâniye'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Bûselik 5’lisi + Kürdî / Hicâz 4’lüsü', komaTip: 'Koma gerektirmez; üst 4’lüde Hicâz rengi için zaman zaman Eviç (Fa#) de kullanılır.', exampleTitle: 'Basit Nihâvend Melodisi', exampleDesc: 'Rast kararında minör karakterli, kulağa hemen tanıdık gelen başlangıç cümlesi.', exampleSteps: [0, 2, 3, 4, 5, 4, 2, 1, 0], repertoire: ['Üsküdar’a Gider İken (Kâtibim)', 'Kimseye Etmem Şikayet', 'Kalamış (Yok Başka Yerin Lûtfu)'], miniInfo: 'Batı müziğindeki Sol Minör dizisine çok yakındır. Koma zorluğu olmadığı için yeni başlayan öğrencilerin ilk öğreneceği en keyifli makamdır.' },
+      kurdi: { name: 'Kürdî', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 4, 13, 22, 31, 35, 44, 53], formula: 'B-T-T | T-B-T-T', perdeNames: ['Dügâh', 'Kürdî', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'Çıkıcı', yapi: 'Kürdî 4’lüsü + Bûselik 5’lisi', komaTip: '2. derece karar sesinden sadece 4 koma (yarım ses / Bakiye) tizdir.', exampleTitle: 'Basit Kürdî Cümlesi', exampleDesc: '2. dereceden karara yarım ses inişle yumuşak kapanış yapan kolay etüt.', exampleSteps: [3, 2, 1, 2, 3, 2, 1, 0], repertoire: ['Gülü Susuz Seni Aşksız Bırakmam', 'Karlı Dağlar Karlı Yollar Aş da Gel', 'Bu Akşam Rüyamda Leyla’yı Gördüm'], miniInfo: 'Modern Türkçe pop ve fantezi şarkılarının da çok sevdiği, Batı’daki Frigyen (Phrygian) moduna çok yakın, akıcı ve duygusal bir makamdır.' },
+      buselik: { name: 'Bûselik', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 9, 13, 22, 31, 35, 44, 53], formula: 'T-B-T-T | B-T-T', perdeNames: ['Dügâh', 'Bûselik', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Bûselik 5’lisi + Kürdî 4’lüsü', komaTip: 'Doğal La minöre çok yakındır; 2. derece natürel Si (Bûselik) perdesidir.', exampleTitle: 'Basit Bûselik Etüdü', exampleDesc: 'Dügâh’tan Hüseynî’ye temiz çıkış ve karara yumuşak dönüş.', exampleSteps: [0, 1, 2, 4, 3, 2, 1, 0], repertoire: ['Rüzgar Kırdı Dalımı Ellerin Günahı Ne', 'Bana Bir Aşk Masalından Şarkılar Söyle', 'Bûselik Peşrev (Kemençeci Nikolaki)'], miniInfo: 'Nihâvend makamı aslında Bûselik dizisinin Rast (Sol) perdesine göçürülmüş halidir! İkisini art arda çalmak kulak hafızanı hızla açar.' },
+      cargah: { name: 'Çargâh', homeRoot: 0, homePerde: 'Çargâh (Do)', komas: [0, 9, 18, 22, 31, 40, 49, 53], formula: 'T-T-B-T | T-T-B', perdeNames: ['Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer', 'Tiz Bûselik', 'Tiz Çargâh'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Çargâh 5’lisi + Çargâh 4’lüsü', komaTip: 'Parlak majör karakterlidir; akort ve parmak açma için idealdir.', exampleTitle: 'Basit Çargâh Cümlesi', exampleDesc: 'Do-Re-Mi-Fa-Sol aralığında temiz entonasyon ve nefes açma örneği.', exampleSteps: [0, 1, 2, 3, 4, 2, 1, 0], repertoire: ['Çargâh İlahi (Klasik Solfej)', 'Çargâh Saz Egzersizleri', 'Do Majör Temel Ezgi Etütleri'], miniInfo: 'AEU sisteminin temel ana dizisidir ve Batı Do Majör’e çok benzer. Klasik repertuvarda az sayıda örneği vardır ama temiz entonasyon için harika bir ısınmadır.' },
+      neva: { name: 'Nevâ', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 31, 39, 44, 53], formula: 'K-S-T | T-K-S-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Uşşâk 4’lüsü + Rast 5’lisi', komaTip: 'Üst bölgesi Rast gibi parlak, alt bölgesi Uşşâk gibi hüzünlüdür.', exampleTitle: 'Basit Nevâ Seyir Örneği', exampleDesc: 'Nevâ merkezinden yukarı Rast’a açılıp Uşşâk’la Dügâh’a inen zarif cümle.', exampleSteps: [3, 4, 5, 4, 3, 2, 1, 0], repertoire: ['Ben Yürürüm Yâne Yâne (Selâhaddin Pınar)', 'Bir Deli Gönlün Var Bir Kırık Sazın', 'Nevâ Peşrev (Tanburi Cemil Bey)'], miniInfo: 'Güçlüsü olan Nevâ (Re) perdesinin adını taşır. Yukarı çıkarken ferah Rast havası verir, karara inerken Uşşâk sıcaklığına bürünür.' },
+      humayun: { name: 'Hümâyun', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 35, 44, 53], formula: 'S-A12-S | T-B-T-T', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 4’lüsü + Bûselik 5’lisi', komaTip: 'Hicâz’dan farkı 6. derecenin (Acem / Fa) pes olmasıdır; daha yumuşak ve vakur tınlar.', exampleTitle: 'Basit Hümâyun Cümlesi', exampleDesc: 'Acem rengini duyurup Hicâz 4’lüsüyle karara inen kısa motif.', exampleSteps: [3, 5, 4, 3, 2, 1, 0], repertoire: ['Hicaz Hümâyun Saz Semâîsi', 'Hümâyun Peşrev (Veli Dede)', 'Acem perdeli Hicaz ilahileri'], miniInfo: 'Hicâz ailesinin en zarif ve duru üyesidir. 6. derecede Eviç (Fa#) yerine Acem (Fa) basınca havanın nasıl yumuşadığına dikkat et.' },
+      uzzal: { name: 'Uzzâl', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 39, 44, 53], formula: 'S-A12-S-T | K-S-T', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 5’lisi + Uşşâk 4’lüsü', komaTip: 'Hicâz ile aynı perdeleri kullanır ama güçlüsü 5. derecedir (Hüseynî).', exampleTitle: 'Basit Uzzâl Motifi', exampleDesc: '5. derece üzerinde baskı yapıp Hicâz 5’lisiyle inen cümle.', exampleSteps: [4, 5, 4, 3, 2, 1, 0], repertoire: ['Ey Büt-i Nev Edâ Olmuşum Müptelâ', 'Uzzâl Peşrev', 'Hicaz-Uzzâl klasik fasıl eserleri'], miniInfo: 'Aynı notaların farklı bir "güçlü" perdede duraklayınca makamı nasıl değiştirdiğini anlamak için harika bir derstir: Hicâz 4. derecede, Uzzâl 5. derecede nefes alır.' },
+      zirgule: { name: 'Zirgüleli Hicâz', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 5, 17, 22, 31, 36, 48, 53], formula: 'S-A12-S-T | S-A12-S', perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Dik Acem', 'Nim Şehnâz', 'Muhayyer'], gucluIdx: 4, seyir: 'İnici - Çıkıcı', yapi: 'Hicâz 5’lisi + Hicâz 4’lüsü', komaTip: 'Hem altta hem üstte Hicâz aralığı bulunur; çok dramatik ve Doğu tınılıdır.', exampleTitle: 'Basit Zirgüleli Hicâz Etüdü', exampleDesc: 'İki Hicâz bölgesini birleştiren etkileyici kısa seyir.', exampleSteps: [4, 5, 6, 5, 4, 2, 1, 0], repertoire: ['Zirgüleli Hicâz Saz Semâîsi (Şeyh Hüsnü Efendi)', 'Çift Hicâz Klasik Taksimler', 'Şedd-i Araban (Yegâh göçürmesi)'], miniInfo: 'İçinde iki tane artık ikili (A12) barındırır. Bu makamı Sol (Rast) perdesine göçürürsen ünlü Hicazkâr dizisinin seslerine ulaşırsın!' },
+      karcigar: { name: 'Karcığar', homeRoot: 9, homePerde: 'Dügâh (La)', komas: [0, 8, 13, 22, 27, 39, 44, 53], formula: 'K-S-T | S-A12-S-T', perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hisar', 'Eviç', 'Gerdâniye', 'Muhayyer'], gucluIdx: 3, seyir: 'İnici - Çıkıcı', yapi: 'Uşşâk 4’lüsü + Hicâz 5’lisi', komaTip: 'Nevâ üzerinde Hicâz rengi duyulur, aşağı inince Uşşâk’a dönüşür.', exampleTitle: 'Basit Karcığar Örneği', exampleDesc: 'Nevâ’daki Hicâz çeşnisinden Uşşâk kararına geçen klasik motif.', exampleSteps: [3, 4, 5, 4, 3, 2, 1, 0], repertoire: ['Kara Bulutları Kaldır Aradan', 'Benli’yi Aldım Kaçaktan', 'Karcığar Köçekçe'], miniInfo: 'Üstü Hicâz, altı Uşşâk olan çok renkli bir makamdır. Özellikle klarnet ve keman taksimlerinde geçiş çalışmak için bayılacağın bir yapıya sahiptir.' },
+      suzinak: { name: 'Basit Sûzinâk', homeRoot: 7, homePerde: 'Rast (Sol)', komas: [0, 9, 17, 22, 31, 36, 48, 53], formula: 'T-K-S-T | S-A12-S', perdeNames: ['Rast', 'Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Dik Hisar', 'Eviç', 'Gerdâniye'], gucluIdx: 4, seyir: 'Çıkıcı', yapi: 'Rast 5’lisi + Hicâz 4’lüsü', komaTip: 'Alt 5’li neşeli Rast, üst 4’lü duygusal Hicâz’dır.', exampleTitle: 'Basit Sûzinâk Etüdü', exampleDesc: 'Rast çıkışından sonra Nevâ üzerinde Hicâz rengini gösteren kısa etüt.', exampleSteps: [0, 2, 4, 5, 6, 5, 4, 2, 0], repertoire: ['Şimdi Uzaklardasın Gönül Hicranla Doldu', 'Gözlerin Bir İçim Su', 'Sûzinâk Peşrev (Kemânî Tatyos Efendi)'], miniInfo: 'Adı "yakıcı, ateşli" anlamına gelir. Alt bölgede ferah Rast ile başlayıp tizde Hicâz’a açıldığı için hem neşeli hem hüzünlü iki yüzü vardır.' }
     };
 
     const SCALES = {
-      major: { name: 'Majör Gam (İyon)', family: 'major', intervals: [0, 2, 4, 5, 7, 9, 11, 12], steps: ['T', 'T', 'Y', 'T', 'T', 'T', 'Y'], desc: 'Batı müziğinin temel parlak dizisi (T-T-Y-T-T-T-Y). I – IV – V – I majör armonisini kurar.' },
-      natural_minor: { name: 'Doğal Minör (Eolyen)', family: 'minor', intervals: [0, 2, 3, 5, 7, 8, 10, 12], steps: ['T', 'Y', 'T', 'T', 'Y', 'T', 'T'], desc: '3., 6. ve 7. dereceleri pestir. Modern pop, rock ve klasik minör parçaların temelidir.' },
-      harmonic_minor: { name: 'Armonik Minör', family: 'minor', intervals: [0, 2, 3, 5, 7, 8, 11, 12], steps: ['T', 'Y', 'T', 'T', 'Y', '1.5', 'Y'], desc: 'Yükseltilmiş 7. derece (yeden) sayesinde güçlü V7 → im çözülmesi üretir.' },
-      melodic_minor: { name: 'Melodik Minör (Caz)', family: 'minor', intervals: [0, 2, 3, 5, 7, 9, 11, 12], steps: ['T', 'Y', 'T', 'T', 'T', 'T', 'Y'], desc: '6. ve 7. dereceleri tizdir; modern caz doğaçlamalarının en zengin dizisidir.' },
-      pentatonic_minor: { name: 'Minör Pentatonik (5 Ses)', family: 'minor', intervals: [0, 3, 5, 7, 10, 12], steps: ['1.5', 'T', 'T', '1.5', 'T'], desc: 'Yeni başlayanlar için en güvenli, hatasız doğaçlama ve kulak dizisidir.' },
-      pentatonic_major: { name: 'Majör Pentatonik (5 Ses)', family: 'major', intervals: [0, 2, 4, 7, 9, 12], steps: ['T', 'T', '1.5', 'T', '1.5'], desc: 'Yarım ses içermeyen sıcak, neşeli ve akıcı 5 sesli majör dizi.' },
-      blues: { name: 'Blues Dizisi (6 Ses)', family: 'mixolydian', intervals: [0, 3, 5, 6, 7, 10, 12], steps: ['1.5', 'T', 'Y', 'Y', '1.5', 'T'], desc: 'Minör pentatoniğe eklenen b5 (Blue Note) ile saksafon ve klarnette karakteristik blues tınısı verir.' },
-      dorian: { name: 'Dorian Modu (Caz / Funk)', family: 'dorian', intervals: [0, 2, 3, 5, 7, 9, 10, 12], steps: ['T', 'Y', 'T', 'T', 'T', 'Y', 'T'], desc: 'Parlak 6. derecesiyle im7 → IV7 caz ve funk doğaçlamalarına tam oturur.' },
-      mixolydian: { name: 'Miksolidyen (Dominant)', family: 'mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10, 12], steps: ['T', 'T', 'Y', 'T', 'T', 'Y', 'T'], desc: 'Pes 7. derecesiyle Dominant 7 (I7 → IV7 → V7) yürüyüşlerine tam oturur.' }
+      major: { name: 'Majör Gam (İyon)', family: 'major', intervals: [0, 2, 4, 5, 7, 9, 11, 12], steps: ['T', 'T', 'Y', 'T', 'T', 'T', 'Y'], desc: 'Batı müziğinin temel parlak dizisi (T-T-Y-T-T-T-Y). I – IV – V – I majör armonisini kurar.', miniTip: 'Mini Not: Her gün 2 dakika yavaş Majör gam üflemek, tüm parmak geçişlerini ve kulak merkezini yağ gibi açar. 3–4 ve 7–8 arasındaki yarım seslere dikkat!' },
+      natural_minor: { name: 'Doğal Minör (Eolyen)', family: 'minor', intervals: [0, 2, 3, 5, 7, 8, 10, 12], steps: ['T', 'Y', 'T', 'T', 'Y', 'T', 'T'], desc: '3., 6. ve 7. dereceleri pestir. Modern pop, rock ve klasik minör parçaların temelidir.', miniTip: 'Mini Not: Türk müziğindeki Bûselik ve Nihâvend makamlarına çok benzer. Pop ve film müziklerinin büyük kısmı bu diziden doğar.' },
+      harmonic_minor: { name: 'Armonik Minör', family: 'minor', intervals: [0, 2, 3, 5, 7, 8, 11, 12], steps: ['T', 'Y', 'T', 'T', 'Y', '1.5', 'Y'], desc: 'Yükseltilmiş 7. derece (yeden) sayesinde güçlü V7 → im çözülmesi üretir.', miniTip: 'Mini Not: 6. ve 7. derece arasındaki 1.5 seslik sıçrama kulağa hemen dramatik bir Doğu/Klasik rengi verir; 7. dereceden 8’e çözülürken nefesi canlı tut.' },
+      melodic_minor: { name: 'Melodik Minör (Caz)', family: 'minor', intervals: [0, 2, 3, 5, 7, 9, 11, 12], steps: ['T', 'Y', 'T', 'T', 'T', 'T', 'Y'], desc: '6. ve 7. dereceleri tizdir; modern caz doğaçlamalarının en zengin dizisidir.', miniTip: 'Mini Not: Klasik müzikte çıkarken tiz 6–7, inerken Doğal Minör çalınır; cazda ise hem çıkarken hem inerken bu parlak hali kullanılır.' },
+      pentatonic_minor: { name: 'Minör Pentatonik (5 Ses)', family: 'minor', intervals: [0, 3, 5, 7, 10, 12], steps: ['1.5', 'T', 'T', '1.5', 'T'], desc: 'Yeni başlayanlar için en güvenli, hatasız doğaçlama ve kulak dizisidir.', miniTip: 'Mini Not: "Yanlış nota basma korkusu" olmadan doğaçlamaya başlamak için birebirdir! Altyapıyı aç ve bu 5 sesle kafana göre kısa cümleler kur.' },
+      pentatonic_major: { name: 'Majör Pentatonik (5 Ses)', family: 'major', intervals: [0, 2, 4, 7, 9, 12], steps: ['T', 'T', '1.5', 'T', '1.5'], desc: 'Yarım ses içermeyen sıcak, neşeli ve akıcı 5 sesli majör dizi.', miniTip: 'Mini Not: Yarım ses olmadığı için hangi sırayla üflersen üfle kulağa tatlı ve şarkı gibi gelir. İlk melodilerini kurmak için harika!' },
+      blues: { name: 'Blues Dizisi (6 Ses)', family: 'mixolydian', intervals: [0, 3, 5, 6, 7, 10, 12], steps: ['1.5', 'T', 'Y', 'Y', '1.5', 'T'], desc: 'Minör pentatoniğe eklenen b5 (Blue Note) ile saksafon ve klarnette karakteristik blues tınısı verir.', miniTip: 'Mini Not: Aradaki b5 (Blue Note) sesinde uzun durmak yerine 4. veya 5. dereceye kayarak geçersen o meşhur caz/blues havasını anında yakalarsın!' },
+      dorian: { name: 'Dorian Modu (Caz / Funk)', family: 'dorian', intervals: [0, 2, 3, 5, 7, 9, 10, 12], steps: ['T', 'Y', 'T', 'T', 'T', 'Y', 'T'], desc: 'Parlak 6. derecesiyle im7 → IV7 caz ve funk doğaçlamalarına tam oturur.', miniTip: 'Mini Not: Minör gibi hüzünlü ama 6. derecesi tiz olduğu için bir o kadar da havalı ve dinamiktir. Miles Davis’in "So What" klasiği bu moddadır.' },
+      mixolydian: { name: 'Miksolidyen (Dominant)', family: 'mixolydian', intervals: [0, 2, 4, 5, 7, 9, 10, 12], steps: ['T', 'T', 'Y', 'T', 'T', 'Y', 'T'], desc: 'Pes 7. derecesiyle Dominant 7 (I7 → IV7 → V7) yürüyüşlerine tam oturur.', miniTip: 'Mini Not: Majör gama çok benzer, tek farkı 7. derecenin yarım ses pes olmasıdır. Blues, rock ve hareketli funk eşliklerinde çok iyi tınlar.' }
     };
+
+
+    const FRIENDLY_REACTIONS = {
+      great: [
+        'Abooo çok iyi oldu! 👏',
+        'Vay be, stüdyo kaydı gibi tertemiz!',
+        'Hocan duysa gururlanır, helal olsun!',
+        'Nefesin jilet gibi, tam merkezden vurdun!',
+        'Efsane! Bir kahveyi hak ettin ☕'
+      ],
+      good: [
+        'Ha gayret, ucundan yakaladın! Az daha nefes desteği.',
+        'Fena değil, bir tık daha sabit tutarsan tam on ikiden!',
+        'Güzel gidiyor, kulak iyice ısınmaya başladı!'
+      ],
+      tryAgain: [
+        'Olur öyle şeyler, fazla şeyapma 😄 Derin nefes al devam!',
+        'İlk denemede kimse virtüöz olmuyor, salla gitsin tekrar dene!',
+        'Korkma, yanlış nota da müziğin parçası (caz yapıyoruz de geç 😉)',
+        'Bazen kamış ya da nefes şaka yapar, hiç bozma moralini!'
+      ]
+    };
+    function pickReaction(tier) {
+      const arr = FRIENDLY_REACTIONS[tier] || FRIENDLY_REACTIONS.good;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
 
     const PATTERN_DEFS = {
       straight: { title: '1. Düz Çıkış & İniş', desc: 'Tüm dereceleri sırayla yukarı çıkıp aşağı inerek parmak hafızası ve entonasyonu sabitle.' },
@@ -2607,7 +2647,8 @@
         else if (metrics.isShaky) { msg = inst.diagnose.shaky; tag = 'Nefes Desteği'; tagClass = 'bg-amber-500/20 text-amber-300'; }
         else if (cents > 10) { msg = inst.diagnose.sharp.replace('{c}', String(cents)); tag = 'Tiz (+Cent)'; tagClass = 'bg-rose-500/20 text-rose-300'; }
         else if (cents < -10) { msg = inst.diagnose.flat.replace('{c}', String(cents)); tag = 'Pes (-Cent)'; tagClass = 'bg-rose-500/20 text-rose-300'; }
-        document.getElementById('teacher-feedback-box').innerHTML = `<div class="text-xs text-jakleo-goldLight font-semibold mb-1">${writtenTR} (${writtenEN}) Analizi:</div><div>${msg}</div>`;
+        const extraMood = (tag === 'Mükemmel' && Math.abs(cents) <= 5) ? ` <span class="text-jakleo-emerald font-semibold">• Abooo çok iyi oldu!</span>` : (Math.abs(cents) > 28 ? ` <span class="text-slate-400 italic">• Olur öyle şeyler, fazla şeyapma 😉</span>` : '');
+        document.getElementById('teacher-feedback-box').innerHTML = `<div class="text-xs text-jakleo-goldLight font-semibold mb-1">${writtenTR} (${writtenEN}) Analizi:</div><div>${msg}${extraMood}</div>`;
         const tagEl = document.getElementById('teacher-mood-tag');
         tagEl.textContent = tag; tagEl.className = `text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${tagClass}`;
       }
@@ -2631,8 +2672,10 @@
         if (state.longToneProgress >= 6) {
           state.longToneRunning = false;
           const avg = state.longToneScores.reduce((a, b) => a + b, 0) / Math.max(1, state.longToneScores.length);
-          document.getElementById('longtone-status').textContent = `Tamamlandı! Ortalama Skor: ${Math.round(avg)}/100`;
-          recordSession(`Uzun Ses (${formatNote(targetWritten, true)})`, 'intonation', avg, avg >= 85 ? 'Çok kararlı nefes ve temiz merkez.' : 'Nefes desteği geliştirilmeli.');
+          const ltMood = avg >= 85 ? pickReaction('great') : avg >= 65 ? pickReaction('good') : pickReaction('tryAgain');
+          document.getElementById('longtone-status').textContent = `Skor: ${Math.round(avg)}/100 — ${ltMood}`;
+          showToast(`Uzun Ses ${Math.round(avg)}/100: ${ltMood}`, avg >= 80 ? 'success' : 'info');
+          recordSession(`Uzun Ses (${formatNote(targetWritten, true)})`, 'intonation', avg, ltMood);
           advanceGuidedMission();
         }
       }
@@ -2708,6 +2751,10 @@
 
       document.getElementById('makam-example-title').textContent = m.exampleTitle;
       document.getElementById('makam-example-desc').textContent = m.exampleDesc;
+      const repEl = document.getElementById('makam-repertoire-list');
+      if (repEl) repEl.innerHTML = (m.repertoire || []).map(r => `<li class="flex items-start gap-1.5"><span class="text-jakleo-gold">♪</span><span>${r}</span></li>`).join('');
+      const miniEl = document.getElementById('makam-mini-info');
+      if (miniEl) miniEl.textContent = m.miniInfo || '';
       const ex = document.getElementById('makam-example-notes');
       ex.innerHTML = m.exampleSteps.map((degIdx, sIdx) => {
         const wMidi = state.makamWrittenMidis[degIdx], cd = state.makamExactCentsDiff[degIdx];
@@ -2924,6 +2971,8 @@
       state.patternNotesMidi = buildPatternMidi(state.scaleNotesMidi, state.scalePattern);
 
       document.getElementById('scale-theory-desc').textContent = scale.desc;
+      const smt = document.getElementById('scale-mini-tip');
+      if (smt) smt.textContent = scale.miniTip || '';
       document.getElementById('scale-formula-badges').innerHTML = scale.steps.map(st =>
         `<span class="px-2 py-0.5 rounded text-xs font-bold ${st === 'A2' ? 'bg-jakleo-rose/20 text-jakleo-rose' : st === 'Y' || st === 'B' || st === 'S' ? 'bg-jakleo-sky/20 text-jakleo-sky' : 'bg-jakleo-gold/15 text-jakleo-goldLight'}">${st}</span>`
       ).join('');
@@ -3115,10 +3164,12 @@
         if (state.earCurrentIndex >= state.earTargetNotes.length) {
           state.earCorrect++; state.earTotal++;
           document.getElementById('ear-session-score').textContent = `${state.earCorrect} / ${state.earTotal} Doğru`;
-          document.getElementById('ear-status-msg').innerHTML = '<span class="text-jakleo-emerald font-bold">Harika! Cümleyi kulaktan başarıyla çıkardın.</span>';
-          recordSession(`Kulaktan: ${state.earTitle}`, 'ear', state.earHintVisible ? 78 : 96, state.earHintVisible ? 'İpucuyla çözüldü.' : 'İpucusuz mükemmel eşleşme!');
-        } else document.getElementById('ear-status-msg').textContent = `Doğru! Şimdi ${state.earCurrentIndex + 1}. sesi bul...`;
-      } else document.getElementById('ear-status-msg').innerHTML = '<span class="text-jakleo-amber">Farklı bir ses, tekrar dinleyip dene.</span>';
+          const earWinMsg = pickReaction(state.earHintVisible ? 'good' : 'great');
+          document.getElementById('ear-status-msg').innerHTML = `<span class="text-jakleo-emerald font-bold">${earWinMsg}</span> <span class="text-slate-300">(Cümle tamamlandı!)</span>`;
+          showToast(earWinMsg, 'success');
+          recordSession(`Kulaktan: ${state.earTitle}`, 'ear', state.earHintVisible ? 78 : 96, earWinMsg);
+        } else document.getElementById('ear-status-msg').textContent = `Doğru yakaladın! Şimdi ${state.earCurrentIndex + 1}. sesi bul...`;
+      } else document.getElementById('ear-status-msg').innerHTML = `<span class="text-jakleo-amber">${pickReaction('tryAgain')}</span>`;
     }
 
     // Warm Cello-like Studio Drone
@@ -3557,7 +3608,7 @@
             flute:      { k: mk({ thumb:1, l1:1, l2:1, l3:1, r2:1, r3:1, rp1:1 }), desc: 'Yan Flüt: Başparmak + Sol 1-2-3 + Sağ 2 ve 3 birlikte kapalı + Sağ Serçe (Mib).', tip: 'Standart Fa#’e Sağ 2 eklemek sesi tam 1 koma pesleştirip Evîç perdesine getirir.' }
           }
         },
-        { id: 'hisar_k', name: 'Hisar / Dik Kürdî', tm: 'Mi -1 Koma (-23¢)', wMidi: 76, komaDiff: -23,
+        { id: 'hisar_k', name: 'Hisar / Mi Koma (-1k)', tm: 'Mi -1 Koma (-23¢)', wMidi: 76, komaDiff: -23,
           byInst: {
             g_clarinet: { k: mk({ thumb:1, l1:1, l2:1, l3:1, r1:1, r2:0.5 }), desc: 'Alman Klarnet: Standart Mi/La geçişinde alt parmağı yarım gölgeleyerek 1 koma yumuşatma.', tip: 'Karcığar ve Hisar geçkilerinde dudak basıncını serbest bırak.' },
             sax:        { k: mk({ l1:1, l2:1, l3:1, r1:1, r3:1, rp1:1 }), desc: 'Saksafon (WFG Çeyrek Ses): Sol 1-2-3 + Sağ 1 + Sağ 3 + Sağ Serçe Mib (123 | 1-3 Eb).', tip: 'WFG tarafından "iyi entonasyon" olarak işaretlenen Mi/Fa arası çeyrek ses basışıdır.' },
@@ -3946,7 +3997,10 @@
       document.getElementById('fg-svg-wrap').innerHTML = buildRealisticInstrumentSVG(state.instrument, entry.k);
       document.getElementById('fg-selected-title').textContent = `${note.name} • ${note.tm}`;
       document.getElementById('fg-selected-sub').textContent = `${freq.toFixed(1)} Hz • ${fgMode === 'makam' ? 'Makamsal Koma Sapması: ' + note.komaDiff + '¢' : 'Standart 12-TET (0¢)'}`;
-      document.getElementById('fg-desc-text').textContent = entry.desc;
+      const descText = state.instrument === 'bb_clarinet'
+        ? entry.desc.replace(/Alman Klarnet/g, 'Si♭ Klarnet (Boehm)').replace(/Alman/g, 'Boehm')
+        : entry.desc;
+      document.getElementById('fg-desc-text').textContent = descText;
       document.getElementById('fg-koma-tip').textContent = entry.tip;
     }
 
@@ -3961,20 +4015,22 @@
 
     // --- 7C. LIVE PORTE & SIGHT-READING (DEŞİFRE) ---
     const STAFF_POOL = [
-      { name: 'Do 4', tm: 'Kaba Çargâh', wMidi: 60, y: 122, acc: '', lowLedger: true, highLedger: false },
-      { name: 'Re 4', tm: 'Yegâh / Re', wMidi: 62, y: 114, acc: '', lowLedger: false, highLedger: false },
-      { name: 'Mi 4', tm: 'Hüseynî Aşîran', wMidi: 64, y: 106, acc: '', lowLedger: false, highLedger: false },
-      { name: 'Fa 4', tm: 'Acem Aşîran', wMidi: 65, y: 98, acc: '', lowLedger: false, highLedger: false },
-      { name: 'Sol 4', tm: 'Rast', wMidi: 67, y: 90, acc: '', lowLedger: false, highLedger: false },
-      { name: 'La 4', tm: 'Dügâh', wMidi: 69, y: 82, acc: '', lowLedger: false, highLedger: false },
-      { name: 'Si ♭¹ 4', tm: 'Segâh (-1 Koma)', wMidi: 71, y: 74, acc: '♭¹', lowLedger: false, highLedger: false },
-      { name: 'Si ♭ 4', tm: 'Kürdî', wMidi: 70, y: 74, acc: '♭', lowLedger: false, highLedger: false },
-      { name: 'Do 5', tm: 'Çargâh', wMidi: 72, y: 66, acc: '', lowLedger: false, highLedger: false },
-      { name: 'Do# 5', tm: 'Nim Hicâz', wMidi: 73, y: 66, acc: '#', lowLedger: false, highLedger: false },
-      { name: 'Re 5', tm: 'Nevâ', wMidi: 74, y: 58, acc: '', lowLedger: false, highLedger: false },
-      { name: 'Mi 5', tm: 'Hüseynî', wMidi: 76, y: 50, acc: '', lowLedger: false, highLedger: false },
-      { name: 'Fa 5', tm: 'Acem', wMidi: 77, y: 42, acc: '', lowLedger: false, highLedger: false },
-      { name: 'La 5', tm: 'Muhayyer', wMidi: 81, y: 26, acc: '', lowLedger: false, highLedger: true }
+      { name: 'Do 4', tm: 'Kaba Çargâh', wMidi: 60, y: 122, acc: '', targetCents: 0, lowLedger: true, highLedger: false },
+      { name: 'Re 4', tm: 'Yegâh', wMidi: 62, y: 114, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Mi 4', tm: 'Hüseynî Aşîran', wMidi: 64, y: 106, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Fa 4', tm: 'Acem Aşîran', wMidi: 65, y: 98, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Sol 4', tm: 'Rast', wMidi: 67, y: 90, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'La 4', tm: 'Dügâh', wMidi: 69, y: 82, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Si ♭ 4', tm: 'Kürdî', wMidi: 70, y: 74, acc: '♭', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Si ♭¹ 4', tm: 'Segâh (-1 Koma)', wMidi: 71, y: 74, acc: '♭¹', targetCents: -22, lowLedger: false, highLedger: false },
+      { name: 'Si 4', tm: 'Bûselik', wMidi: 71, y: 74, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Do 5', tm: 'Çargâh', wMidi: 72, y: 66, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Do# 5', tm: 'Nim Hicâz', wMidi: 73, y: 66, acc: '#', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Re 5', tm: 'Nevâ', wMidi: 74, y: 58, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Mi 5', tm: 'Hüseynî', wMidi: 76, y: 50, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Fa 5', tm: 'Acem', wMidi: 77, y: 42, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'Sol 5', tm: 'Gerdâniye', wMidi: 79, y: 34, acc: '', targetCents: 0, lowLedger: false, highLedger: false },
+      { name: 'La 5', tm: 'Muhayyer', wMidi: 81, y: 26, acc: '', targetCents: 0, lowLedger: false, highLedger: true }
     ];
     let staffCursorIdx = 4;
     let staffHitCount = 0;
@@ -4013,7 +4069,11 @@
       liveHead.style.display = 'block';
       liveHead.setAttribute('cy', clampedY);
 
-      if ((writtenMidi % 12) === (target.wMidi % 12) && Math.abs(cents) <= 22) {
+      const targetCentOffset = target.targetCents || 0;
+      const effectiveDiffCents = cents - targetCentOffset;
+      const samePitchClass = (writtenMidi % 12) === (target.wMidi % 12);
+      const exactOctave = writtenMidi === target.wMidi;
+      if (samePitchClass && exactOctave && Math.abs(effectiveDiffCents) <= 24) {
         staffHoldFrames++;
         matchEl.textContent = `Eşleşti ✓ (${cents >= 0 ? '+' : ''}${cents}¢)`;
         matchEl.className = 'text-sm font-bold text-jakleo-emerald mt-1';
@@ -4022,10 +4082,14 @@
           staffHitCount++;
           document.getElementById('staff-hit-count').textContent = String(staffHitCount);
           state.profile.xp += 10; saveProfile(); renderHeaderStats();
-          showToast(`Harika deşifre! ${target.name} doğru çalındı (+10 XP)`, 'success');
+          showToast(`${pickReaction('great')} ${target.name} tamam (+10 XP)`, 'success');
           staffCursorIdx = (staffCursorIdx + 1) % STAFF_POOL.length;
           renderStaffView();
         }
+      } else if (samePitchClass && !exactOctave) {
+        staffHoldFrames = Math.max(0, staffHoldFrames - 1);
+        matchEl.textContent = `Doğru nota ama 1 oktav ${writtenMidi > target.wMidi ? 'tiz' : 'pes'} çaldın!`;
+        matchEl.className = 'text-sm font-bold text-jakleo-sky mt-1';
       } else {
         staffHoldFrames = Math.max(0, staffHoldFrames - 1);
         matchEl.textContent = `Çalınan: ${formatNote(writtenMidi, true)} (${cents >= 0 ? '+' : ''}${cents}¢)`;
@@ -4338,7 +4402,7 @@
       });
       document.getElementById('staff-play-btn').addEventListener('click', () => {
         const n = STAFF_POOL[staffCursorIdx];
-        playFreqTone(midiToFreq(n.wMidi - INSTRUMENTS[state.instrument].transpose), 0.7, 0, 0.28);
+        playFreqTone(midiToFreq(n.wMidi - INSTRUMENTS[state.instrument].transpose) * Math.pow(2, (n.targetCents || 0) / 1200), 0.75, 0, 0.28);
       });
 
       // Dil vuruşu & zamanlama
