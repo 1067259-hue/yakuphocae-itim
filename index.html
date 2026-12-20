@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#090B10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>JAKLEO — Nefesli Çalgılar, Türk Müziği Makamları & Akıllı Öğretmen</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          },
+          colors: {
+            jakleo: {
+              bg: '#090B10',
+              panel: '#121620',
+              card: '#171C28',
+              border: '#252D40',
+              gold: '#D4AF37',
+              goldLight: '#F2D67E',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              rose: '#F43F5E',
+              sky: '#38BDF8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top right, #181D2B 0%, #090B10 58%);
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #F2D67E 0%, #D4AF37 52%, #A6821E 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #F8E29B 0%, #D4AF37 60%, #B89022 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-card {
+      background: rgba(23, 28, 40, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    .nav-btn {
+      min-height: 42px;
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.09));
+      border-color: rgba(212, 175, 55, 0.7);
+      color: #F8E29B;
+    }
+    .makam-pill.active {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1));
+      border-color: #D4AF37;
+      color: #F8E29B;
+    }
+    .beat-dot {
+      transition: transform 0.08s ease, background-color 0.08s ease, box-shadow 0.08s ease;
+    }
+    .beat-dot.active {
+      transform: scale(1.25);
+      background-color: #D4AF37;
+      box-shadow: 0 0 16px rgba(212, 175, 55, 0.8);
+    }
+    .beat-dot.accent-active {
+      transform: scale(1.38);
+      background-color: #10B981;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.9);
+    }
+    input[type="range"] { accent-color: #D4AF37; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0E15; }
+    ::-webkit-scrollbar-thumb { background: #2A3248; border-radius: 99px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-jakleo-gold/30 selection:text-jakleo-goldLight">
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 shadow-2xl border border-jakleo-gold/30">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-jakleo-rose/15 flex items-center justify-center text-jakleo-rose">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="modal-title" class="text-lg font-semibold text-white">Onay Gerekli</h3>
+      </div>
+      <p id="modal-body" class="text-sm text-slate-300 leading-relaxed mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Vazgeç</button>
+        <button id="modal-confirm-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-jakleo-rose hover:bg-rose-500 text-white transition">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-jakleo-bg/95 backdrop-blur-md border-b border-jakleo-border">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center shadow-lg shadow-jakleo-gold/20 shrink-0">
+          <svg viewBox="0 0 36 36" class="w-6 h-6 text-jakleo-bg" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M11 7V22C11 25.866 14.134 29 18 29C21.866 29 25 25.866 25 22V14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="25" cy="10" r="3" fill="currentColor"/>
+            <path d="M15 13H20M15 18H19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-serif text-lg sm:text-xl font-bold tracking-wider gold-text">JAKLEO</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-jakleo-gold/15 text-jakleo-goldLight border border-jakleo-gold/30">Akademi</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Nefesli Çalgılar &amp; Türk Müziği Öğretmeni</p>
+        </div>
+      </div>
+
+      <!-- Instrument + Mic + Test Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-jakleo-panel border border-jakleo-border rounded-xl px-2.5 min-h-[42px]">
+          <i data-lucide="music" class="w-4 h-4 text-jakleo-gold shrink-0"></i>
+          <label for="instrument-select" class="sr-only">Çalgı Seçimi</label>
+          <select id="instrument-select" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-100 focus:outline-none cursor-pointer">
+            <option value="g_clarinet" class="bg-jakleo-panel">Sol Klarnet (G)</option>
+            <option value="alto_sax" class="bg-jakleo-panel">Alto Saksafon (Eb)</option>
+            <option value="tenor_sax" class="bg-jakleo-panel">Tenor Saksafon (Bb)</option>
+            <option value="flute" class="bg-jakleo-panel">Yan Flüt (C)</option>
+          </select>
+        </div>
+
+        <button id="mic-toggle-btn" type="button" class="min-h-[42px] flex items-center gap-2 px-3.5 rounded-xl text-xs sm:text-sm font-semibold transition border border-jakleo-gold/55 bg-jakleo-gold/15 hover:bg-jakleo-gold/25 text-jakleo-goldLight">
+          <span id="mic-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          <span id="mic-btn-label">Mikrofonu Aç</span>
+        </button>
+
+        <button id="sim-toggle-btn" type="button" class="min-h-[42px] flex items-center gap-1.5 px-3 rounded-xl text-xs font-semibold transition border border-jakleo-border bg-jakleo-panel hover:border-jakleo-sky/60 text-slate-200">
+          <i data-lucide="sliders" class="w-3.5 h-3.5 text-jakleo-sky"></i>
+          <span>Test Modu</span>
+        </button>
+
+        <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-jakleo-border">
+          <div class="text-right">
+            <div class="text-[11px] text-slate-400">Seviye <span id="header-level" class="text-jakleo-goldLight font-bold">1</span></div>
+            <div class="text-xs font-semibold text-white"><span id="header-xp">0</span> XP</div>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-jakleo-gold/15 border border-jakleo-gold/40 flex items-center justify-center text-jakleo-gold">
+            <i data-lucide="award" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean 6-Tab Navigation (Android Touch Friendly) -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 overflow-x-auto">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-max">
+        <button type="button" data-tab="coach" class="nav-btn active flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+          <span>Canlı Öğretmen</span>
+        </button>
+        <button type="button" data-tab="makam" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Temel Makamlar</span>
+        </button>
+        <button type="button" data-tab="scales" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          <span>Gam &amp; Armoni</span>
+        </button>
+        <button type="button" data-tab="ear" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+          <i data-lucide="headphones" class="w-4 h-4"></i>
+          <span>Kulaktan Çalma</span>
+        </button>
+        <button type="button" data-tab="tools" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+          <i data-lucide="gauge" class="w-4 h-4"></i>
+          <span>Akort &amp; Metronom</span>
+        </button>
+        <button type="button" data-tab="progress" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>Eğitim &amp; Skor</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Virtual Instrument Test Mode Bar -->
+  <div id="sim-panel" class="hidden bg-slate-900/95 border-b border-jakleo-sky/35">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-jakleo-sky/20 text-jakleo-sky text-[11px] font-bold">TEST MODU</span>
+        <span class="text-xs text-slate-300">Çalgın yanında değilse buradan nota üfleyip tüm egzersizleri dene:</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="sim-profile" class="bg-jakleo-panel border border-jakleo-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+          <option value="ideal">İdeal Merkezli Ton (0¢)</option>
+          <option value="sharp">Tiz / Sıkı Dudak (+22¢)</option>
+          <option value="flat">Pes / Zayıf Nefes (-24¢)</option>
+          <option value="airy">Havalı / Nefes Kaçaklı</option>
+          <option value="shaky">Titrek / Dengesiz Diyafram</option>
+        </select>
+        <div id="sim-notes" class="flex flex-wrap gap-1"></div>
+        <button id="sim-stop-btn" type="button" class="px-3 py-1.5 rounded-lg bg-jakleo-rose/20 hover:bg-jakleo-rose/30 text-jakleo-rose text-xs font-semibold transition">Durdur</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Guided Teacher Mission Bar -->
+    <div id="guided-mission-bar" class="glass-card rounded-2xl p-4 border-jakleo-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="w-10 h-10 rounded-xl gold-gradient text-jakleo-bg flex items-center justify-center shrink-0">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-jakleo-gold/20 text-jakleo-goldLight">ADIM ADIM ÖĞRETMEN AKIŞI</span>
+            <span id="guided-step-badge" class="text-[11px] text-slate-400">Adım 1 / 4</span>
+          </div>
+          <div id="guided-mission-text" class="text-xs sm:text-sm font-semibold text-white mt-1 leading-snug">
+            1. Isınma: Sol notasında 6 saniyelik Uzun Ses ile diyafram ve akort merkezini kur.
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="guided-action-btn" type="button" class="min-h-[42px] px-4 py-2 rounded-xl gold-gradient text-jakleo-bg text-xs font-bold hover:opacity-95 transition flex items-center gap-1.5">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span id="guided-action-label">Şimdi Başla</span>
+        </button>
+        <button id="guided-next-btn" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs font-medium text-slate-200 transition">
+          Sonraki →
+        </button>
+      </div>
+    </div>
+
+    <!-- Android / Mobile Microphone Diagnostic & Native Capture Helper -->
+    <div id="mic-helper-banner" class="hidden bg-amber-950/60 border border-jakleo-amber/60 rounded-2xl p-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs sm:text-sm font-bold text-jakleo-amber flex items-center gap-1.5">
+            <i data-lucide="mic-off" class="w-4 h-4 shrink-0"></i>
+            <span id="mic-helper-title">Android / Tarayıcı Canlı Mikrofon Erişimi Kısıtlandı</span>
+          </div>
+          <p id="mic-helper-desc" class="text-xs text-slate-200 leading-relaxed">
+            Bu önizleme penceresi telefonun canlı mikrofon iznini engelliyor olabilir. İki kesin çözümünüz var:
+            (1) Aşağıdaki <strong>Telefon Mikrofonuyla Kaydet &amp; Analiz Et</strong> butonuna basıp Android ses kaydediciyle çalgınızı kaydederek anında analiz alın, veya
+            (2) <strong>Android Chrome İçin İndir (.html)</strong> butonuna basıp dosyayı doğrudan telefonunuzun Chrome tarayıcısında açarak canlı mikrofonu %100 kullanın.
+          </p>
+        </div>
+        <button id="mic-helper-close" type="button" class="text-xs text-slate-300 hover:text-white px-2 py-1">Kapat</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="cursor-pointer min-h-[42px] px-3.5 py-2 rounded-xl bg-jakleo-emerald/25 hover:bg-jakleo-emerald/35 border border-jakleo-emerald/70 text-emerald-100 text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="radio" class="w-4 h-4"></i>
+          <span>Telefon Mikrofonuyla Kaydet &amp; Analiz Et</span>
+          <input id="mobile-audio-capture" type="file" accept="audio/*" capture="microphone" class="hidden" />
+        </label>
+        <button id="download-app-btn" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-jakleo-gold/25 hover:bg-jakleo-gold/35 border border-jakleo-gold/60 text-jakleo-goldLight text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Android Chrome İçin İndir (.html)</span>
+        </button>
+        <button id="retry-mic-btn" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs text-slate-200 transition">
+          Canlı Mikrofonu Tekrar Dene
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: CANLI ÖĞRETMEN & NEFES ANALİZİ ==================== -->
+    <section id="tab-coach" class="tab-view space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Live Pitch & Spectrum -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-jakleo-gold"></span>
+                Canlı Ses &amp; Üfleme Tekniği Analizi
+              </h1>
+              <p id="coach-instrument-desc" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-full text-xs font-semibold bg-jakleo-sky/15 hover:bg-jakleo-sky/25 text-jakleo-sky border border-jakleo-sky/45 flex items-center gap-1.5 transition">
+                <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+                <span>Kayıtla Analiz</span>
+                <input id="coach-audio-upload" type="file" accept="audio/*" capture="microphone" class="hidden" />
+              </label>
+              <span id="live-status-badge" class="px-2.5 py-1.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">Beklemede</span>
+            </div>
+          </div>
+
+          <!-- Primary Note Readout -->
+          <div class="grid grid-cols-3 gap-2.5 bg-jakleo-bg/80 rounded-2xl p-3.5 border border-jakleo-border">
+            <div class="text-center">
+              <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400">Çalgı Notası</div>
+              <div id="live-written-note" class="text-2xl sm:text-4xl font-extrabold gold-text mt-1">--</div>
+              <div id="live-written-solfege" class="text-xs text-slate-400 mt-0.5">Ses bekleniyor</div>
+            </div>
+            <div class="text-center border-x border-jakleo-border px-1.5">
+              <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400">Sapma (Cent)</div>
+              <div id="live-cents" class="text-2xl sm:text-3xl font-bold text-slate-200 mt-1">0¢</div>
+              <div id="live-intonation-label" class="text-xs text-slate-400 mt-0.5">Entonasyon</div>
+            </div>
+            <div class="text-center">
+              <div class="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400">Konser / Hz</div>
+              <div id="live-concert-note" class="text-xl sm:text-3xl font-bold text-slate-200 mt-1">--</div>
+              <div id="live-freq" class="text-xs text-slate-400 mt-0.5">0.0 Hz</div>
+            </div>
+          </div>
+
+          <!-- Canvas Visualizer -->
+          <div class="relative rounded-xl overflow-hidden bg-jakleo-bg border border-jakleo-border h-40 sm:h-44">
+            <canvas id="audio-visualizer" class="w-full h-full block"></canvas>
+            <div class="absolute top-2 left-2.5 text-[10px] uppercase tracking-wider text-slate-400 bg-jakleo-bg/85 px-2 py-0.5 rounded">Spektrum &amp; Dalga Formu</div>
+            <div id="rms-meter-label" class="absolute top-2 right-2.5 text-[10px] font-mono text-jakleo-goldLight bg-jakleo-bg/85 px-2 py-0.5 rounded">dB: -∞</div>
+          </div>
+
+          <!-- 4 Acoustic Metric Bars -->
+          <!-- Professional Noise Gate & Focus Control -->
+          <div class="bg-jakleo-bg/75 border border-jakleo-border rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-jakleo-emerald shrink-0"></i>
+              <span class="text-xs font-semibold text-slate-200">Gürültü Eşiği (Noise Gate):</span>
+              <span id="gate-db-label" class="text-xs font-mono font-bold text-jakleo-goldLight">-26 dB</span>
+            </div>
+            <div class="flex items-center gap-2 flex-1 min-w-[160px] max-w-xs">
+              <span class="text-[10px] text-slate-400">Hassas</span>
+              <input id="noise-gate-slider" type="range" min="-42" max="-10" value="-26" step="1" class="w-full cursor-pointer" />
+              <span class="text-[10px] text-slate-400">Sıkı</span>
+            </div>
+            <span id="signal-lock-pill" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400">Gürültü Filtreleniyor</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-jakleo-panel rounded-xl p-3 border border-jakleo-border">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1.5">
+                <span>Entonasyon</span>
+                <span id="metric-intonation-val" class="font-semibold text-white">0%</span>
+              </div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="metric-intonation-bar" class="h-full bg-jakleo-emerald transition-all duration-150" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="bg-jakleo-panel rounded-xl p-3 border border-jakleo-border">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1.5">
+                <span>Nefes Desteği</span>
+                <span id="metric-breath-val" class="font-semibold text-white">0%</span>
+              </div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="metric-breath-bar" class="h-full bg-jakleo-sky transition-all duration-150" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="bg-jakleo-panel rounded-xl p-3 border border-jakleo-border">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1.5">
+                <span>Ton Merkezi</span>
+                <span id="metric-tone-val" class="font-semibold text-white">0%</span>
+              </div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="metric-tone-bar" class="h-full bg-jakleo-gold transition-all duration-150" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="bg-jakleo-panel rounded-xl p-3 border border-jakleo-border">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1.5">
+                <span>Kararlılık</span>
+                <span id="metric-stability-val" class="font-semibold text-white">0%</span>
+              </div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div id="metric-stability-bar" class="h-full bg-purple-400 transition-all duration-150" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Teacher Feedback + Long Tone Drill -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border-jakleo-gold/30">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-jakleo-gold/15 border border-jakleo-gold/40 flex items-center justify-center text-jakleo-gold">
+                  <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold text-white">Jakleo Öğretmen Yorumu</h2>
+                  <p class="text-[11px] text-slate-400">Anlık dudak, diyafram ve tını teşhisi</p>
+                </div>
+              </div>
+              <span id="teacher-mood-tag" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">Hazır</span>
+            </div>
+
+            <div id="teacher-feedback-box" class="bg-jakleo-bg/80 rounded-xl p-4 border border-jakleo-border text-xs sm:text-sm text-slate-200 leading-relaxed min-h-[96px]">
+              Üstten <strong class="text-jakleo-goldLight">Mikrofonu Aç</strong>'a basıp çalgınla uzun bir ses üfle (veya Android'de önizleme kısıtlıysa <strong class="text-jakleo-sky">Kayıtla Analiz</strong> / <strong class="text-jakleo-sky">Test Modu</strong>'nu kullan). Jakleo sesini dinleyip sana özel düzeltme önerisi verir.
+            </div>
+
+            <div class="mt-3 space-y-2" id="teacher-tips-list"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white">Uzun Ses (Long Tone) Sınavı</h2>
+                <p class="text-[11px] text-slate-400">6 saniye sabit diyafram ve temiz entonasyon tut</p>
+              </div>
+              <select id="longtone-target" class="bg-jakleo-bg border border-jakleo-border rounded-lg px-2.5 py-1.5 text-xs font-semibold text-jakleo-goldLight">
+                <option value="60">Do (C4)</option>
+                <option value="62">Re (D4)</option>
+                <option value="64">Mi (E4)</option>
+                <option value="65">Fa (F4)</option>
+                <option value="67" selected>Sol (G4)</option>
+                <option value="69">La (A4)</option>
+                <option value="71">Si (B4)</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span id="longtone-status" class="text-slate-300">Hedef notayı üflemek için başlatın</span>
+                <span id="longtone-timer" class="font-mono text-jakleo-goldLight">0.0 / 6.0 sn</span>
+              </div>
+              <div class="h-2.5 bg-jakleo-bg rounded-full overflow-hidden border border-jakleo-border">
+                <div id="longtone-progress" class="h-full gold-gradient transition-all duration-100" style="width:0%"></div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="longtone-ref-btn" type="button" class="min-h-[42px] flex-1 py-2 px-3 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="volume-2" class="w-4 h-4 text-jakleo-gold"></i>
+                Referans Dinle
+              </button>
+              <button id="longtone-start-btn" type="button" class="min-h-[42px] flex-1 py-2 px-3 rounded-xl gold-gradient text-jakleo-bg text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-95 transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                Ölçümü Başlat
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TEMEL TÜRK MÜZİĞİ MAKAMLARI & SES SİSTEMİ ==================== -->
+    <section id="tab-makam" class="tab-view hidden space-y-5">
+      <!-- Part A: Türk Müziği 53-Koma Ses Yapısı (Simple Visual & Audio Explainer) -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Türk Müziği Ses Yapısı: 1 Oktav = 53 Koma (Arel-Ezgi-Uzdilek)</h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Batı müziğinde 1 tam ses 2 eşit yarım sese (4,5 + 4,5 koma) bölünürken, Türk müziğinde 1 tam ses <strong>9 koma (Tanini)</strong> kabul edilir. Aşağıdaki aralıklara tıklayarak farkı kulakla duyun:
+            </p>
+          </div>
+          <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-jakleo-gold/15 text-jakleo-goldLight border border-jakleo-gold/30">1 Koma ≈ 22,64 Cent</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="koma-interval-demos">
+          <button type="button" data-koma="4" class="koma-demo-btn min-h-[68px] p-3 rounded-xl bg-jakleo-bg/80 hover:border-jakleo-sky border border-jakleo-border text-left transition">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-extrabold text-jakleo-sky">B (4 Koma)</span>
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <div class="text-xs font-semibold text-white mt-0.5">Bakiye</div>
+            <div class="text-[10px] text-slate-400">~90¢ • Dar yarım ses</div>
+          </button>
+
+          <button type="button" data-koma="5" class="koma-demo-btn min-h-[68px] p-3 rounded-xl bg-jakleo-bg/80 hover:border-jakleo-sky border border-jakleo-border text-left transition">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-extrabold text-jakleo-emerald">S (5 Koma)</span>
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <div class="text-xs font-semibold text-white mt-0.5">Küçük Mücennep</div>
+            <div class="text-[10px] text-slate-400">~113¢ • Geniş yarım ses</div>
+          </button>
+
+          <button type="button" data-koma="8" class="koma-demo-btn min-h-[68px] p-3 rounded-xl bg-jakleo-bg/80 hover:border-jakleo-gold border border-jakleo-border text-left transition">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-extrabold text-jakleo-amber">K (8 Koma)</span>
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <div class="text-xs font-semibold text-white mt-0.5">Büyük Mücennep</div>
+            <div class="text-[10px] text-slate-400">~181¢ • 1 koma pes tam</div>
+          </button>
+
+          <button type="button" data-koma="9" class="koma-demo-btn min-h-[68px] p-3 rounded-xl bg-jakleo-bg/80 hover:border-jakleo-gold border border-jakleo-border text-left transition">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-extrabold text-jakleo-goldLight">T (9 Koma)</span>
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <div class="text-xs font-semibold text-white mt-0.5">Tanini</div>
+            <div class="text-[10px] text-slate-400">~204¢ • Tam ses aralığı</div>
+          </button>
+
+          <button type="button" data-koma="12" class="koma-demo-btn col-span-2 sm:col-span-1 min-h-[68px] p-3 rounded-xl bg-jakleo-bg/80 hover:border-jakleo-rose border border-jakleo-border text-left transition">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-extrabold text-jakleo-rose">A12 (12 Koma)</span>
+              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-slate-400"></i>
+            </div>
+            <div class="text-xs font-semibold text-white mt-0.5">Artık İkili</div>
+            <div class="text-[10px] text-slate-400">~272¢ • Hicaz aralığı</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Part B: 13 Temel (Basit) Makam + Nihavend Seçici & Transpoze (Göçürme) -->
+      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-5 border-jakleo-gold/35">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">13 Temel (Basit) Makam + Nihavend &amp; Transpoze (Göçürme)</h2>
+              <p class="text-xs text-slate-400">Aşağıdan bir temel makam seçin; orijinal yapısını, transpoze (göçürme) notalarını ve basit çalma örneğini hemen görün.</p>
+            </div>
+          </div>
+
+          <!-- 14 Clickable Makam Pills (Always Visible!) -->
+          <div id="makam-pills-grid" class="flex flex-wrap gap-1.5"></div>
+          <select id="makam-select" class="hidden" aria-label="Makam Seçimi"></select>
+        </div>
+
+        <!-- Transposition / Göçürme Control Bar -->
+        <div class="bg-jakleo-bg/80 border border-jakleo-border rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-jakleo-goldLight">Göçürme (Karar Perdesi):</span>
+            <select id="makam-transpose-select" class="min-h-[40px] bg-jakleo-panel border border-jakleo-border rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold text-white"></select>
+            <button id="makam-reset-home-btn" type="button" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs text-slate-200 transition">Yerinde (Orijinal)</button>
+            <button id="makam-sol-preset-btn" type="button" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs text-jakleo-sky transition">Sol (Rast) Karar</button>
+            <button id="makam-re-preset-btn" type="button" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs text-jakleo-sky transition">Re (Nevâ) Karar</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="play-makam-btn" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs font-semibold text-white flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4 text-jakleo-gold"></i>
+              Diziyi Koma ile Dinle
+            </button>
+            <button id="practice-makam-btn" type="button" class="min-h-[42px] px-4 py-2 rounded-xl gold-gradient text-jakleo-bg text-xs font-bold flex items-center gap-1.5 hover:opacity-95 transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span id="practice-makam-label">Diziyi Çal &amp; Test Et</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Makam Summary Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-jakleo-bg/75 border border-jakleo-border rounded-xl p-3">
+            <div class="text-[10px] uppercase text-slate-400">Durak (Karar) / Göçürme</div>
+            <div id="makam-karar-info" class="text-sm font-bold text-jakleo-goldLight mt-0.5">--</div>
+            <div id="makam-shift-info" class="text-[11px] text-slate-400 mt-0.5">Yerinde</div>
+          </div>
+          <div class="bg-jakleo-bg/75 border border-jakleo-border rounded-xl p-3">
+            <div class="text-[10px] uppercase text-slate-400">Güçlü Perde &amp; Seyir</div>
+            <div id="makam-guclu-info" class="text-sm font-bold text-white mt-0.5">--</div>
+            <div id="makam-seyir-info" class="text-[11px] text-jakleo-sky mt-0.5">--</div>
+          </div>
+          <div class="bg-jakleo-bg/75 border border-jakleo-border rounded-xl p-3">
+            <div class="text-[10px] uppercase text-slate-400">Dörtlü + Beşli Yapısı</div>
+            <div id="makam-yapi-info" class="text-xs font-bold text-white mt-1">--</div>
+            <div id="makam-formula-text" class="text-[11px] font-mono text-jakleo-goldLight mt-1">--</div>
+          </div>
+          <div class="bg-jakleo-bg/75 border border-jakleo-border rounded-xl p-3">
+            <div class="text-[10px] uppercase text-slate-400">Nefesli Çalgı İpucu</div>
+            <div id="makam-koma-info" class="text-xs text-emerald-300 mt-1 leading-snug">--</div>
+          </div>
+        </div>
+
+        <!-- 8 Degrees Grid (Mobile-First 2 -> 4 -> 8 columns) -->
+        <div id="makam-notes-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+
+        <!-- Makam Live Practice Bar -->
+        <div id="makam-practice-bar" class="hidden bg-jakleo-gold/15 border border-jakleo-gold/50 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm text-white">
+            Hedef Perde: <strong id="makam-target-note" class="text-jakleo-goldLight text-base ml-1">--</strong>
+            <span id="makam-practice-koma-hint" class="text-slate-300 ml-2"></span>
+          </div>
+          <div class="text-xs font-mono text-jakleo-goldLight">İlerleme: <span id="makam-practice-step">0/8</span></div>
+        </div>
+
+        <!-- Part C: Basit Öğretici Örnek (Melodik Etüt) for Selected Makam -->
+        <div class="bg-jakleo-panel/90 border border-jakleo-gold/30 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-jakleo-emerald/20 text-emerald-300">BASİT ÖĞRETİCİ ÖRNEK (ETÜT)</span>
+              <h3 id="makam-example-title" class="text-sm sm:text-base font-bold text-white mt-1">--</h3>
+              <p id="makam-example-desc" class="text-xs text-slate-300 mt-0.5">--</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="play-makam-example-btn" type="button" class="min-h-[42px] px-4 py-2 rounded-xl gold-gradient text-jakleo-bg text-xs font-bold flex items-center gap-1.5 hover:opacity-95 transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                Örneği Dinle
+              </button>
+              <button id="play-makam-example-slow-btn" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-jakleo-bg hover:bg-slate-800 border border-jakleo-border text-xs font-semibold text-jakleo-sky flex items-center gap-1.5 transition">
+                <i data-lucide="turtle" class="w-4 h-4"></i>
+                Yavaş Dinle
+              </button>
+            </div>
+          </div>
+
+          <div id="makam-example-notes" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GAMLAR & TEK SESLİ ARMONİ ==================== -->
+    <section id="tab-scales" class="tab-view hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Batı Gamları Nasıl Oluşturulur? &amp; Canlı Egzersiz</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Kök notayı ve gamı seçin; Tam (T) ve Yarım (Y) aralık formülünü görüp çalgınızla test edin.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="scale-root" class="min-h-[42px] bg-jakleo-bg border border-jakleo-border rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-white"></select>
+            <select id="scale-type" class="min-h-[42px] bg-jakleo-bg border border-jakleo-border rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-jakleo-goldLight"></select>
+            <button id="play-scale-btn" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs font-semibold text-white flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4 text-jakleo-gold"></i>
+              Gamı Dinle
+            </button>
+            <button id="practice-scale-btn" type="button" class="min-h-[42px] px-4 py-2 rounded-xl gold-gradient text-jakleo-bg text-xs font-bold flex items-center gap-1.5 hover:opacity-95 transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span id="practice-scale-label">Canlı Çal &amp; Test Et</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-jakleo-bg/80 border border-jakleo-border rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-jakleo-gold font-semibold">Aralık Formülü</span>
+            <p id="scale-theory-desc" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+          </div>
+          <div id="scale-formula-badges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="scale-notes-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5"></div>
+
+        <div id="scale-practice-bar" class="hidden bg-jakleo-gold/10 border border-jakleo-gold/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-white">
+            Sıradaki Hedef Nota: <strong id="scale-target-note" class="text-jakleo-goldLight text-base ml-1">--</strong>
+            <span id="scale-practice-hint" class="text-slate-300 ml-2">(Mikrofonla çalın veya Test Modu'nda notaya basın)</span>
+          </div>
+          <div class="text-xs font-mono text-jakleo-goldLight">İlerleme: <span id="scale-practice-step">0/8</span></div>
+        </div>
+      </div>
+
+      <!-- Monophonic Harmonic Development Theory -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div>
+            <h3 class="text-base font-bold text-white">Tek Sesli Armonik Gelişim Teorisi</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Tek nota çalan bir nefesli çalgıyla akor yürüyüşünü nasıl duyurursun?</p>
+          </div>
+
+          <div class="space-y-2.5" id="harmony-lessons-list">
+            <button type="button" data-hlesson="guide" class="hlesson-btn w-full text-left p-3.5 rounded-xl bg-jakleo-gold/10 border border-jakleo-gold/50 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-jakleo-goldLight">1. Kılavuz Sesler (3. ve 7. Dereceler)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-jakleo-bg text-slate-300">Temel</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">Akor değişirken sadece 3. ve 7. sesler arasında en yakın geçişi (ör. Fa → Mi) üflemek, tek seste bile piyano gibi armoni hissettirir.</p>
+            </button>
+
+            <button type="button" data-hlesson="arpeggio" class="hlesson-btn w-full text-left p-3.5 rounded-xl bg-jakleo-bg/70 hover:bg-jakleo-panel border border-jakleo-border transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">2. Kırık Akorlar (Arpejler: 1-3-5-7)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-jakleo-bg text-slate-300">Pratik</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Akor seslerini tek tek sıralayarak melodi içinde armoniyi netleştir.</p>
+            </button>
+
+            <button type="button" data-hlesson="approach" class="hlesson-btn w-full text-left p-3.5 rounded-xl bg-jakleo-bg/70 hover:bg-jakleo-panel border border-jakleo-border transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">3. Yaklaşma Notaları (Approach)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-jakleo-bg text-slate-300">İleri</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Hedef akor sesine yarım ses alttan veya bir derece üstten kayarak akıcı sololar kur.</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h3 class="text-base font-bold text-white">Canlı Akor Altyapısı &amp; Hedef Notalar</h3>
+              <p class="text-xs text-slate-400">Altyapıyı başlat; her ölçüde vurgulanan Kılavuz Sesleri çalgınla çal.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="prog-select" class="min-h-[40px] bg-jakleo-bg border border-jakleo-border rounded-xl px-3 py-1.5 text-xs font-medium text-white">
+                <option value="iiVI">Caz II-V-I (Dm7 → G7 → Cmaj7 → A7)</option>
+                <option value="minor_turkish">Nihavend (Cm → Bb → Ab → G7)</option>
+                <option value="hicaz_cadence">Hicaz Kadansı (E → Fm → G → E)</option>
+                <option value="pop_1564">Pop / Melodik (C → G → Am → F)</option>
+              </select>
+              <button id="prog-play-btn" type="button" class="min-h-[40px] px-4 py-1.5 rounded-xl gold-gradient text-jakleo-bg text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span id="prog-play-label">Altyapıyı Çal</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="prog-chords-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+          <div id="harmony-active-tip" class="bg-jakleo-bg/80 border border-jakleo-gold/25 rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <strong class="text-jakleo-goldLight">Öğretmen Görevi:</strong> Altyapıyı başlat ve her akorda sadece altın renkli <strong>3. ve 7. kılavuz sesleri</strong> uzun ses olarak çal.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: KULAKTAN ÇALMA & İŞİTSEL EĞİTİM ==================== -->
+    <section id="tab-ear" class="tab-view hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Kulaktan Çalma Aşamaları</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Duyduğun şarkıyı enstrümanla çıkarabilmen için kolaydan zora 4 aşama.</p>
+          </div>
+
+          <div class="space-y-2" id="ear-stage-list">
+            <button type="button" data-stage="pitch" class="ear-stage-btn w-full text-left p-3.5 rounded-xl bg-jakleo-gold/15 border border-jakleo-gold/50 transition">
+              <div class="text-xs font-bold text-jakleo-goldLight">Aşama 1: Tek Ses Yakalama</div>
+              <div class="text-[11px] text-slate-300 mt-0.5">Duyduğun tek notayı çalgında bul.</div>
+            </button>
+            <button type="button" data-stage="interval" class="ear-stage-btn w-full text-left p-3.5 rounded-xl bg-jakleo-bg/70 border border-jakleo-border hover:border-jakleo-gold/40 transition">
+              <div class="text-xs font-bold text-white">Aşama 2: Aralık Refleksi</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">İki nota mesafesini (3'lü, 4'lü, 5'li) duy ve çal.</div>
+            </button>
+            <button type="button" data-stage="echo" class="ear-stage-btn w-full text-left p-3.5 rounded-xl bg-jakleo-bg/70 border border-jakleo-border hover:border-jakleo-gold/40 transition">
+              <div class="text-xs font-bold text-white">Aşama 3: Kısa Melodi Tekrarı</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">3-4 notalık cümleleri sırayla tekrarla.</div>
+            </button>
+            <button type="button" data-stage="motif" class="ear-stage-btn w-full text-left p-3.5 rounded-xl bg-jakleo-bg/70 border border-jakleo-border hover:border-jakleo-gold/40 transition">
+              <div class="text-xs font-bold text-white">Aşama 4: Makam &amp; Şarkı Motifleri</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Hicaz, Rast, Nihavend ve Caz motiflerini kulaktan çal.</div>
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-jakleo-border flex items-center justify-between text-xs">
+            <span class="text-slate-400">Oturum Başarısı</span>
+            <span id="ear-session-score" class="font-bold text-jakleo-emerald">0 / 0 Doğru</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 glass-card rounded-2xl p-4 sm:p-6 flex flex-col justify-between space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <span id="ear-stage-badge" class="text-[11px] uppercase tracking-wider font-semibold text-jakleo-gold">Aşama 1 • Tek Ses Yakalama</span>
+              <h3 id="ear-challenge-title" class="text-lg sm:text-xl font-bold text-white mt-0.5">Soruyu Dinle ve Yanıtla</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="ear-hint-btn" type="button" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs text-slate-200 transition">
+                İpucu Göster
+              </button>
+              <button id="ear-next-btn" type="button" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-jakleo-gold/15 hover:bg-jakleo-gold/25 border border-jakleo-gold/40 text-xs font-semibold text-jakleo-goldLight transition">
+                Yeni Soru
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-jakleo-bg/85 border border-jakleo-border rounded-2xl p-4 sm:p-6 text-center space-y-5">
+            <div class="flex flex-wrap justify-center gap-2.5">
+              <button id="ear-play-btn" type="button" class="min-h-[44px] px-6 py-2.5 rounded-xl gold-gradient text-jakleo-bg font-bold text-sm flex items-center gap-2 shadow-lg shadow-jakleo-gold/20 hover:opacity-95 transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                Cümleyi Dinle
+              </button>
+              <button id="ear-slow-btn" type="button" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs sm:text-sm font-medium text-slate-200 flex items-center gap-1.5 transition">
+                <i data-lucide="turtle" class="w-4 h-4 text-jakleo-sky"></i>
+                Yavaş Dinle
+              </button>
+            </div>
+
+            <div id="ear-slots" class="flex flex-wrap items-center justify-center gap-2.5 py-2"></div>
+
+            <div id="ear-status-msg" class="text-xs sm:text-sm text-slate-300">
+              Önce <strong class="text-jakleo-goldLight">Cümleyi Dinle</strong> butonuna bas, ardından duyduğun notaları çalgında çal veya aşağıdan seç.
+            </div>
+
+            <div class="pt-3 border-t border-jakleo-border/70">
+              <div class="text-[11px] text-slate-400 mb-2">Mikrofonla çalabilir veya işitsel kontrol için aşağıdan notaya dokunabilirsin:</div>
+              <div id="ear-answer-keys" class="flex flex-wrap justify-center gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: AKORT & METRONOM ==================== -->
+    <section id="tab-tools" class="tab-view hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">Jakleo Hassas Akort Aleti</h2>
+              <p id="tuner-transposition-info" class="text-xs text-slate-400"></p>
+            </div>
+            <div class="flex items-center gap-1 bg-jakleo-bg rounded-lg p-1 border border-jakleo-border text-xs">
+              <button type="button" data-a4="440" class="a4-btn px-2.5 py-1 rounded bg-jakleo-gold/20 text-jakleo-goldLight font-semibold">440 Hz</button>
+              <button type="button" data-a4="442" class="a4-btn px-2.5 py-1 rounded text-slate-400 hover:text-white">442 Hz</button>
+            </div>
+          </div>
+
+          <div class="relative flex flex-col items-center justify-center py-2">
+            <svg viewBox="0 0 260 145" class="w-full max-w-xs overflow-visible">
+              <path d="M 20 130 A 110 110 0 0 1 240 130" fill="none" stroke="#1E2536" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 110 22 A 110 110 0 0 1 150 22" fill="none" stroke="#10B981" stroke-width="14" stroke-linecap="round" opacity="0.7"/>
+              <text x="16" y="144" fill="#94A3B8" font-size="10">-50¢ Pes</text>
+              <text x="122" y="14" fill="#10B981" font-size="11" font-weight="bold">0¢</text>
+              <text x="206" y="144" fill="#94A3B8" font-size="10">+50¢ Tiz</text>
+              <g id="tuner-needle" transform="rotate(0 130 130)" style="transition: transform 0.1s ease-out;">
+                <line x1="130" y1="130" x2="130" y2="28" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="130" cy="130" r="8" fill="#D4AF37"/>
+              </g>
+            </svg>
+            <div class="text-center -mt-3">
+              <div id="tuner-note-big" class="text-4xl sm:text-5xl font-extrabold gold-text">--</div>
+              <div class="flex items-center justify-center gap-3 mt-1 text-xs text-slate-400">
+                <span id="tuner-cents-big" class="font-mono text-sm text-white">0¢</span>
+                <span>•</span>
+                <span id="tuner-hz-big" class="font-mono">0.0 Hz</span>
+                <span>•</span>
+                <span id="tuner-concert-big">Konser: --</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-jakleo-bg/80 border border-jakleo-border rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-200">Referans Akort Sesi (Drone)</span>
+              <button id="drone-stop-btn" type="button" class="text-xs text-jakleo-rose hover:underline hidden">Sesi Durdur</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-drone="58" class="drone-btn min-h-[42px] py-2 rounded-lg bg-jakleo-panel hover:border-jakleo-gold border border-jakleo-border text-xs font-semibold text-slate-200 transition">Konser Sib</button>
+              <button type="button" data-drone="57" class="drone-btn min-h-[42px] py-2 rounded-lg bg-jakleo-panel hover:border-jakleo-gold border border-jakleo-border text-xs font-semibold text-slate-200 transition">Konser La</button>
+              <button type="button" data-drone="55" class="drone-btn min-h-[42px] py-2 rounded-lg bg-jakleo-panel hover:border-jakleo-gold border border-jakleo-border text-xs font-semibold text-slate-200 transition">Konser Sol</button>
+              <button type="button" data-drone="60" class="drone-btn min-h-[42px] py-2 rounded-lg bg-jakleo-panel hover:border-jakleo-gold border border-jakleo-border text-xs font-semibold text-slate-200 transition">Konser Do</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-5 flex flex-col justify-between">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-white">Stüdyo Metronomu</h2>
+                <p class="text-xs text-slate-400">4/4, 3/4 ve Türk müziği 9/8, 7/8 aksak usulleri</p>
+              </div>
+              <button id="tap-tempo-btn" type="button" class="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs font-semibold text-jakleo-goldLight transition">
+                Tap Tempo
+              </button>
+            </div>
+
+            <div class="bg-jakleo-bg/80 border border-jakleo-border rounded-2xl p-5 text-center space-y-4">
+              <div class="flex items-center justify-center gap-5">
+                <button id="bpm-minus" type="button" class="w-11 h-11 rounded-full bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-lg font-bold text-white transition">-</button>
+                <div>
+                  <div id="bpm-display" class="text-4xl sm:text-5xl font-extrabold text-white font-mono">90</div>
+                  <div id="tempo-name" class="text-xs text-jakleo-goldLight mt-0.5">Andante</div>
+                </div>
+                <button id="bpm-plus" type="button" class="w-11 h-11 rounded-full bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-lg font-bold text-white transition">+</button>
+              </div>
+              <input id="bpm-slider" type="range" min="40" max="220" value="90" class="w-full cursor-pointer" />
+            </div>
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-medium text-slate-300">Ölçü / Usul</span>
+                <div class="flex flex-wrap gap-1.5" id="meter-buttons">
+                  <button type="button" data-meter="4/4" class="meter-btn px-3 py-1.5 rounded-lg bg-jakleo-gold/20 border border-jakleo-gold/60 text-xs font-semibold text-jakleo-goldLight">4/4</button>
+                  <button type="button" data-meter="3/4" class="meter-btn px-3 py-1.5 rounded-lg bg-jakleo-panel border border-jakleo-border text-xs text-slate-300">3/4</button>
+                  <button type="button" data-meter="2/4" class="meter-btn px-3 py-1.5 rounded-lg bg-jakleo-panel border border-jakleo-border text-xs text-slate-300">2/4</button>
+                  <button type="button" data-meter="6/8" class="meter-btn px-3 py-1.5 rounded-lg bg-jakleo-panel border border-jakleo-border text-xs text-slate-300">6/8</button>
+                  <button type="button" data-meter="7/8" class="meter-btn px-3 py-1.5 rounded-lg bg-jakleo-panel border border-jakleo-border text-xs text-slate-300">7/8</button>
+                  <button type="button" data-meter="9/8" class="meter-btn px-3 py-1.5 rounded-lg bg-jakleo-panel border border-jakleo-border text-xs text-slate-300">9/8 Aksak</button>
+                </div>
+              </div>
+              <div id="beat-dots-container" class="flex items-center justify-center gap-2.5 sm:gap-3 py-4 bg-jakleo-bg/60 rounded-xl border border-jakleo-border"></div>
+            </div>
+          </div>
+
+          <button id="metro-toggle-btn" type="button" class="min-h-[48px] w-full py-3 rounded-xl gold-gradient text-jakleo-bg font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span id="metro-btn-label">Metronomu Başlat</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: EĞİTİM PERİYODU & SKOR ==================== -->
+    <section id="tab-progress" class="tab-view hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Jakleo Genel Skor</div>
+          <div id="kpi-overall-score" class="text-2xl sm:text-3xl font-extrabold gold-text mt-1">--</div>
+          <div class="text-[11px] text-slate-400 mt-1">Tüm egzersiz ortalaması</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Entonasyon &amp; Makam</div>
+          <div id="kpi-intonation-avg" class="text-2xl sm:text-3xl font-extrabold text-jakleo-emerald mt-1">--</div>
+          <div class="text-[11px] text-slate-400 mt-1">Nefes, gam ve makam başarısı</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">İşitsel Kulak Skoru</div>
+          <div id="kpi-ear-avg" class="text-2xl sm:text-3xl font-extrabold text-jakleo-sky mt-1">--</div>
+          <div class="text-[11px] text-slate-400 mt-1">Kulaktan çalma başarısı</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="text-xs text-slate-400">Tamamlanan Çalışma</div>
+          <div id="kpi-total-sessions" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">0</div>
+          <div class="text-[11px] text-slate-400 mt-1">Kaydedilen egzersiz</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">8 Haftalık Jakleo Eğitim Periyodu</h2>
+              <p class="text-xs text-slate-400">Temel nefes ve makamlardan kulaktan şarkı çalmaya</p>
+            </div>
+            <span id="curriculum-percent" class="text-xs font-bold text-jakleo-goldLight bg-jakleo-gold/15 px-2.5 py-1 rounded-full">%0</span>
+          </div>
+          <div id="curriculum-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-5">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-white">Gelişim Grafiği</h3>
+              <div class="flex gap-2">
+                <button id="export-progress-btn" type="button" class="px-3 py-1.5 rounded-lg bg-jakleo-panel hover:bg-slate-800 border border-jakleo-border text-xs text-slate-200 transition">Dışa Aktar</button>
+                <button id="reset-progress-btn" type="button" class="px-3 py-1.5 rounded-lg bg-jakleo-rose/15 hover:bg-jakleo-rose/25 border border-jakleo-rose/30 text-xs text-jakleo-rose transition">Sıfırla</button>
+              </div>
+            </div>
+            <div class="relative h-56">
+              <canvas id="progress-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-base font-bold text-white">Son Çalışma Kayıtları</h3>
+            <div id="session-history-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. MUSIC THEORY & AREL-EZGİ-UZDİLEK 53-KOMA TURKISH MUSIC ENGINE
+    // =========================================================================
+    const NOTE_NAMES_TR = ['Do', 'Do#', 'Re', 'Mib', 'Mi', 'Fa', 'Fa#', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+    const NOTE_NAMES_EN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const KOMA_TO_CENT = 1200 / 53; // ~22.6415 cents per Holdrian comma
+
+    const INSTRUMENTS = {
+      g_clarinet: {
+        minHz: 130, maxHz: 1450,
+        name: 'Sol Klarnet (G)',
+        transpose: 5,
+        desc: 'Sol Klarnet (G) — Yazılı Do, Konser Sol duyulur. Türk müziği komaları, bek açısı ve sıcak tını analizi aktif.',
+        tips: [
+          'Çeneni düz tut, alt dudağı dişlerin üzerine ince bir yastık gibi sar.',
+          'Klarneti vücuduna ~35-40° açıyla tut; koma verirken nefesi kesmeden dudağı mikro esnet.',
+          '9/8 aksak ve Hicaz geçişlerinde diyafram basıncını sabit tut.'
+        ],
+        diagnose: {
+          sharp: 'Ses tiz geliyor (+{c}¢): Kamışı ısırmayı bırak, boğazını aç ve gerekirse barili 1-2 mm aç.',
+          flat: 'Ses pes kalıyor ({c}¢): Diyafram hava hızını artır, çene desteğini toparla.',
+          airy: 'Kamış tam titreşmiyor / havalı ton: Dudak köşelerini merkeze topla, sıcak hava gönder.',
+          shaky: 'Ses dalgalanıyor: Diyafram desteğini karından sabit tut.',
+          ideal: 'Kadifemsi ve temiz Sol Klarnet tonu! Entonasyon ve nefes dengesi harika.'
+        }
+      },
+      alto_sax: {
+        minHz: 135, maxHz: 980,
+        name: 'Alto Saksafon (Eb)',
+        transpose: 9,
+        desc: 'Alto Saksafon (Eb) — Yazılı Do, Konser Mib duyulur. Kamış basıncı ve sıcak diyafram analizi aktif.',
+        tips: [
+          'Alt çeneyi sıkmak sesi tizleştirir; dudak yastığı yumuşak, hava hızı yüksek olmalı.',
+          'Pes notalarda boğazını "O" harfi söyler gibi açarak hava kolonunu genişlet.',
+          'Dil vuruşunda kamışın ucuna hafif "Ta/Da" temasıyla temiz atak yakala.'
+        ],
+        diagnose: {
+          sharp: 'Ses tiz geliyor (+{c}¢): Alt çeneni gevşet, kamışı ısırma ve beki 1-2 mm dışarı çek.',
+          flat: 'Ses pes kalıyor ({c}¢): Diyafram hava hızını artır, alt dudağını hafifçe toparla.',
+          airy: 'Hava kaçağı duyuluyor: Dudak köşelerini merkeze topla, kamışı kontrol et.',
+          shaky: 'Nefes dalgalanıyor: Karın kaslarıyla sabit bir hava sütunu gönder.',
+          ideal: 'Harika merkezli Alto Saksafon tonu! Entonasyon ve tını çok dengeli.'
+        }
+      },
+      tenor_sax: {
+        minHz: 100, maxHz: 740,
+        name: 'Tenor Saksafon (Bb)',
+        transpose: 2,
+        desc: 'Tenor Saksafon (Bb) — Yazılı Do, Konser Sib duyulur. Geniş hava hacmi ve sıcak alt register analizi aktif.',
+        tips: [
+          'Tenor saksafon geniş hava hacmi ister; göğüs yerine derin karın nefesi al.',
+          'Alt çene baskısını minimal tutup sıcak ve geniş bir hava kolonu üfle.',
+          'Üst oktavda sesi sıkmadan dil kökünü hafifçe yükselterek odakla.'
+        ],
+        diagnose: {
+          sharp: 'Ses tiz geliyor (+{c}¢): Çeneni serbest bırak, daha sıcak ve geniş ("Ho") üfle.',
+          flat: 'Ses pes kalıyor ({c}¢): Hava hızını artır ve dudak çevresi desteğini toparla.',
+          airy: 'Ton fazla havalı: Dudak kenarlarından hava kaçırmadan köşeleri sıkılaştır.',
+          shaky: 'Nefes basıncı dalgalanıyor: Dümdüz bir çizgi gibi sabit nefes vermeye odaklan.',
+          ideal: 'Dolgun ve sıcak Tenor Saksafon tınısı! Entonasyon tam merkezde.'
+        }
+      },
+      flute: {
+        minHz: 245, maxHz: 2150,
+        name: 'Yan Flüt (C)',
+        transpose: 0,
+        desc: 'Yan Flüt (C) — Konser akortlu. Hava jeti açısı, dudak açıklığı (aperture) ve berrak tını analizi aktif.',
+        tips: [
+          'Ağızlık deliğini alt dudağınla ~1/3 oranında kapat; fazla kapatmak sesi pesleştirir.',
+          'Havalı tonu önlemek için dudak açıklığını küçük ve odaklanmış tut.',
+          'Tiz seslerde yanakları şişirmeden hava hızını artır ve jeti hafifçe yukarı yönlendir.'
+        ],
+        diagnose: {
+          sharp: 'Ses tiz geliyor (+{c}¢): Flütü kendine çok hafif döndür veya hava jetini biraz aşağı yönlendir.',
+          flat: 'Ses pes kalıyor ({c}¢): Başını hafif kaldır, flütü dışa çok az çevir ve hava hızını artır.',
+          airy: 'Üfleme hışırtısı yüksek: Dudak açıklığını küçültüp havayı doğrudan ağızlık kenarına nişanla.',
+          shaky: 'Ton titriyor: Omuzlarını gevşet, karın desteğini sabit tut.',
+          ideal: 'Berrak ve odaklanmış Yan Flüt tonu! Hava açısı ve entonasyon harika.'
+        }
+      }
+    };
+
+    // 13 Arel-Ezgi-Uzdilek Basit Makam + Nihavend (Exact 53-Koma cumulative degrees & Beginner Melodic Examples)
+    const TURKISH_MAKAMS = {
+      rast: {
+        name: 'Rast',
+        homeRoot: 7, // Sol
+        homePerde: 'Rast (Sol)',
+        komas: [0, 9, 17, 22, 31, 40, 48, 53],
+        formula: 'T - K - S - T | T - K - S',
+        perdeNames: ['Rast', 'Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye'],
+        gucluIdx: 4,
+        seyir: 'Çıkıcı',
+        yapi: 'Rast 5’lisi + Rast 4’lüsü',
+        komaTip: '3. derece (Segâh) ve 7. derece (Eviç) Batı sesinden ~1 koma (-18¢) pestir.',
+        exampleTitle: 'Basit Rast Seyir Örneği (Çıkış & Karar)',
+        exampleDesc: 'Rast (Sol) perdesinden çıkıp Güçlü (Nevâ) üzerinde durakladıktan sonra Segâh komasıyla karara inen temel cümle.',
+        exampleSteps: [0, 1, 2, 3, 4, 3, 2, 1, 0]
+      },
+      ussak: {
+        name: 'Uşşâk',
+        homeRoot: 9, // La
+        homePerde: 'Dügâh (La)',
+        komas: [0, 8, 13, 22, 31, 35, 44, 53],
+        formula: 'K - S - T | T - B - T - T',
+        perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 3,
+        seyir: 'Çıkıcı',
+        yapi: 'Uşşâk 4’lüsü + Bûselik 5’lisi',
+        komaTip: '2. derece (Segâh) ~1.5 koma pestir; çıkarken canlı, inerken yumuşak üfle.',
+        exampleTitle: 'Basit Uşşâk Başlangıç Etüdü',
+        exampleDesc: 'Dügâh-Segâh-Çargâh-Nevâ 4’lüsünde gezinen en temel Uşşâk kalıbı.',
+        exampleSteps: [0, 1, 2, 3, 4, 3, 2, 1, 0]
+      },
+      hicaz: {
+        name: 'Hicâz',
+        homeRoot: 9, // La
+        homePerde: 'Dügâh (La)',
+        komas: [0, 5, 17, 22, 31, 40, 48, 53],
+        formula: 'S - A12 - S | T - K - S - T',
+        perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 3,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Hicâz 4’lüsü + Rast 5’lisi',
+        komaTip: '2. ve 3. derece arasındaki 12 komalık Artık İkili (A12) Hicaz’ın imza sesidir.',
+        exampleTitle: 'Basit Hicâz Taksim Motifi',
+        exampleDesc: 'Güçlü (Nevâ) civarından başlayıp karakteristik A12 aralığıyla Dügâh’ta karar veren kolay cümle.',
+        exampleSteps: [3, 4, 3, 2, 1, 2, 1, 0]
+      },
+      huseyni: {
+        name: 'Hüseynî',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 8, 13, 22, 31, 39, 44, 53],
+        formula: 'K - S - T - T | K - S - T',
+        perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 4,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Hüseynî 5’lisi + Uşşâk 4’lüsü',
+        komaTip: 'Güçlü 5. derece (Hüseynî) üzerinde bolca kalış yap; türkülerin en yaygın makamıdır.',
+        exampleTitle: 'Basit Hüseynî Türkü Motifi',
+        exampleDesc: 'Hüseynî (5. derece) vurgusuyla başlayan tipik Anadolu ezgi cümlesi.',
+        exampleSteps: [4, 5, 4, 3, 2, 3, 1, 0]
+      },
+      nihavend: {
+        name: 'Nihâvend',
+        homeRoot: 7, // Sol
+        homePerde: 'Rast (Sol)',
+        komas: [0, 9, 13, 22, 31, 35, 48, 53],
+        formula: 'T - B - T - T | B - A12 - S',
+        perdeNames: ['Rast', 'Dügâh', 'Kürdî', 'Çargâh', 'Nevâ', 'Nim Hisar', 'Eviç', 'Gerdâniye'],
+        gucluIdx: 4,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Bûselik 5’lisi + Hicâz/Kürdî 4’lüsü',
+        komaTip: 'Koma gerektirmez; yeni başlayanlar için en rahat ve akıcı Türk müziği makamıdır.',
+        exampleTitle: 'Basit Nihâvend Melodisi',
+        exampleDesc: 'Rast (Sol) kararında minör karakterli, kulağa hemen tanıdık gelen başlangıç cümlesi.',
+        exampleSteps: [0, 2, 3, 4, 5, 4, 2, 1, 0]
+      },
+      kurdi: {
+        name: 'Kürdî',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 4, 13, 22, 31, 35, 44, 53],
+        formula: 'B - T - T | T - B - T - T',
+        perdeNames: ['Dügâh', 'Kürdî', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 3,
+        seyir: 'Çıkıcı',
+        yapi: 'Kürdî 4’lüsü + Bûselik 5’lisi',
+        komaTip: '2. derece (Kürdî) karar sesinden sadece 4 koma (Bakiye) tizdir; modern şarkılarda çok sık kullanılır.',
+        exampleTitle: 'Basit Kürdî Pop/TSM Cümlesi',
+        exampleDesc: '2. dereceden karara yarım ses inişle yumuşak kapanış yapan kolay etüt.',
+        exampleSteps: [3, 2, 1, 2, 3, 2, 1, 0]
+      },
+      buselik: {
+        name: 'Bûselik',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 9, 13, 22, 31, 35, 44, 53],
+        formula: 'T - B - T - T | B - T - T',
+        perdeNames: ['Dügâh', 'Bûselik', 'Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 4,
+        seyir: 'Çıkıcı',
+        yapi: 'Bûselik 5’lisi + Kürdî 4’lüsü',
+        komaTip: 'Batı doğal minör dizisine çok yakındır; 2. derece natürel Bûselik perdesidir.',
+        exampleTitle: 'Basit Bûselik Etüdü',
+        exampleDesc: 'Dügâh’tan Hüseynî’ye (5’li) temiz çıkış ve karara yumuşak dönüş.',
+        exampleSteps: [0, 1, 2, 4, 3, 2, 1, 0]
+      },
+      cargah: {
+        name: 'Çargâh',
+        homeRoot: 0, // Do
+        homePerde: 'Çargâh (Do)',
+        komas: [0, 9, 18, 22, 31, 40, 49, 53],
+        formula: 'T - T - B - T | T - T - B',
+        perdeNames: ['Çargâh', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer', 'Tiz Bûselik', 'Tiz Çargâh'],
+        gucluIdx: 4,
+        seyir: 'Çıkıcı',
+        yapi: 'Çargâh 5’lisi + Çargâh 4’lüsü',
+        komaTip: 'Parlak ve neşeli majör karakterlidir; akort ve temel parmak egzersizi için idealdir.',
+        exampleTitle: 'Basit Çargâh Başlangıç Cümlesi',
+        exampleDesc: 'Do-Re-Mi-Fa-Sol aralığında temiz entonasyon ve nefes açma örneği.',
+        exampleSteps: [0, 1, 2, 3, 4, 2, 1, 0]
+      },
+      neva: {
+        name: 'Nevâ',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 8, 13, 22, 31, 40, 48, 53],
+        formula: 'K - S - T | T - K - S - T',
+        perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 3,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Uşşâk 4’lüsü + Rast 5’lisi',
+        komaTip: 'Üst bölgesi Rast gibi parlak, alt bölgesi Uşşâk gibi hüzünlüdür; Nevâ (4. derece) eksenindedir.',
+        exampleTitle: 'Basit Nevâ Seyir Örneği',
+        exampleDesc: 'Nevâ merkezinden yukarı Rast’a açılıp Uşşâk’la Dügâh’a inen zarif cümle.',
+        exampleSteps: [3, 4, 5, 4, 3, 2, 1, 0]
+      },
+      humayun: {
+        name: 'Hümâyun',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 5, 17, 22, 31, 35, 44, 53],
+        formula: 'S - A12 - S | T - B - T - T',
+        perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Acem', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 3,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Hicâz 4’lüsü + Bûselik 5’lisi',
+        komaTip: 'Hicâz’dan farkı 6. derecenin (Acem) pes olmasıdır; daha yumuşak ve duygusal tınlar.',
+        exampleTitle: 'Basit Hümâyun Cümlesi',
+        exampleDesc: 'Acem (6. derece) rengini duyurup Hicâz 4’lüsüyle karara inen kısa motif.',
+        exampleSteps: [3, 5, 4, 3, 2, 1, 0]
+      },
+      uzzal: {
+        name: 'Uzzâl',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 5, 17, 22, 31, 39, 44, 53],
+        formula: 'S - A12 - S - T | K - S - T',
+        perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Eviç', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 4,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Hicâz 5’lisi + Uşşâk 4’lüsü',
+        komaTip: 'Hicâz ailesindendir ama güçlüsü 4. değil 5. derecedir (Hüseynî).',
+        exampleTitle: 'Basit Uzzâl Motifi',
+        exampleDesc: '5. derece (Hüseynî) üzerinde baskı yapıp Hicâz 5’lisiyle inen cümle.',
+        exampleSteps: [4, 5, 4, 3, 2, 1, 0]
+      },
+      zirgule: {
+        name: 'Zirgüleli Hicâz',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 5, 17, 22, 31, 36, 48, 53],
+        formula: 'S - A12 - S - T | S - A12 - S',
+        perdeNames: ['Dügâh', 'Dik Kürdî', 'Nim Hicâz', 'Nevâ', 'Hüseynî', 'Dik Hisar', 'Eviç', 'Muhayyer'],
+        gucluIdx: 4,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Hicâz 5’lisi + Hicâz 4’lüsü',
+        komaTip: 'Hem altta hem üstte Hicâz aralığı (A12) bulunur; çok dramatik ve zengin tınlar.',
+        exampleTitle: 'Basit Zirgüleli Hicâz Etüdü',
+        exampleDesc: 'İki Hicâz bölgesini birleştiren etkileyici kısa seyir.',
+        exampleSteps: [4, 5, 6, 5, 4, 2, 1, 0]
+      },
+      karcigar: {
+        name: 'Karcığar',
+        homeRoot: 9,
+        homePerde: 'Dügâh (La)',
+        komas: [0, 8, 13, 22, 27, 39, 44, 53],
+        formula: 'K - S - T | S - A12 - S - T',
+        perdeNames: ['Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Hisar', 'Eviç', 'Gerdâniye', 'Muhayyer'],
+        gucluIdx: 3,
+        seyir: 'İnici - Çıkıcı',
+        yapi: 'Uşşâk 4’lüsü + Hicâz 5’lisi',
+        komaTip: 'Nevâ (4. derece) üzerinde Hicâz rengi duyulur, aşağı inince Uşşâk’a dönüşür.',
+        exampleTitle: 'Basit Karcığar Örneği',
+        exampleDesc: 'Nevâ’daki Hicâz çeşnisinden Uşşâk kararına geçen klasik motif.',
+        exampleSteps: [3, 4, 5, 4, 3, 2, 1, 0]
+      },
+      suzinak: {
+        name: 'Basit Sûzinâk',
+        homeRoot: 7,
+        homePerde: 'Rast (Sol)',
+        komas: [0, 9, 17, 22, 31, 36, 48, 53],
+        formula: 'T - K - S - T | S - A12 - S',
+        perdeNames: ['Rast', 'Dügâh', 'Segâh', 'Çargâh', 'Nevâ', 'Dik Hisar', 'Eviç', 'Gerdâniye'],
+        gucluIdx: 4,
+        seyir: 'Çıkıcı',
+        yapi: 'Rast 5’lisi + Hicâz 4’lüsü',
+        komaTip: 'Alt 5’li neşeli Rast, üst 4’lü duygusal Hicâz’dır; Sol Klarnette çok parlak tınlar.',
+        exampleTitle: 'Basit Sûzinâk Etüdü',
+        exampleDesc: 'Rast çıkışından sonra Nevâ üzerinde Hicâz rengini gösteren kısa etüt.',
+        exampleSteps: [0, 2, 4, 5, 6, 5, 4, 2, 0]
+      }
+    };
+
+    const SCALES = {
+      major: {
+        name: 'Majör Gam',
+        intervals: [0, 2, 4, 5, 7, 9, 11, 12],
+        steps: ['T', 'T', 'Y', 'T', 'T', 'T', 'Y'],
+        desc: 'İki Tam, bir Yarım, üç Tam, bir Yarım (T-T-Y-T-T-T-Y) aralık dizilimiyle her notadan kurulabilir.'
+      },
+      natural_minor: {
+        name: 'Doğal Minör',
+        intervals: [0, 2, 3, 5, 7, 8, 10, 12],
+        steps: ['T', 'Y', 'T', 'T', 'Y', 'T', 'T'],
+        desc: '3., 6. ve 7. dereceleri majöre göre yarım ses pestir.'
+      },
+      dorian: {
+        name: 'Dorian Modu (Caz)',
+        intervals: [0, 2, 3, 5, 7, 9, 10, 12],
+        steps: ['T', 'Y', 'T', 'T', 'T', 'Y', 'T'],
+        desc: 'Saksafon ve flüt doğaçlamalarının vazgeçilmez caz modu.'
+      },
+      mixolydian: {
+        name: 'Miksolidyen (Blues)',
+        intervals: [0, 2, 4, 5, 7, 9, 10, 12],
+        steps: ['T', 'T', 'Y', 'T', 'T', 'Y', 'T'],
+        desc: 'Dominant 7 (G7) akorları üzerinde doğrudan kullanılır.'
+      },
+      pentatonic_minor: {
+        name: 'Minör Pentatonik (5 Ses)',
+        intervals: [0, 3, 5, 7, 10, 12],
+        steps: ['1.5', 'T', 'T', '1.5', 'T'],
+        desc: 'Doğaçlama ve kulaktan şarkı çıkarma için en güvenli 5 sesli dizi.'
+      }
+    };
+
+    const PROGRESSIONS = {
+      iiVI: {
+        name: 'Caz II - V - I',
+        bpm: 84,
+        chords: [
+          { symbol: 'Dm7', root: 62, tones: [62, 65, 69, 72], guides: [65, 72], role: 'ii7 (Hazırlık)' },
+          { symbol: 'G7', root: 55, tones: [55, 59, 62, 65], guides: [59, 65], role: 'V7 (Gerilim)' },
+          { symbol: 'Cmaj7', root: 60, tones: [60, 64, 67, 71], guides: [64, 71], role: 'Imaj7 (Çözülme)' },
+          { symbol: 'A7', root: 57, tones: [57, 61, 64, 67], guides: [61, 67], role: 'VI7 (Dönüş)' }
+        ]
+      },
+      minor_turkish: {
+        name: 'Nihavend / Minör',
+        bpm: 88,
+        chords: [
+          { symbol: 'Cm', root: 60, tones: [60, 63, 67, 70], guides: [63, 70], role: 'i (Karar)' },
+          { symbol: 'Bb', root: 58, tones: [58, 62, 65, 68], guides: [62, 65], role: 'bVII (Yürüyüş)' },
+          { symbol: 'Abmaj7', root: 56, tones: [56, 60, 63, 67], guides: [60, 67], role: 'bVI (Renk)' },
+          { symbol: 'G7', root: 55, tones: [55, 59, 62, 65], guides: [59, 65], role: 'V7 (Yeden)' }
+        ]
+      },
+      hicaz_cadence: {
+        name: 'Hicaz Kadansı',
+        bpm: 82,
+        chords: [
+          { symbol: 'E (Hicaz)', root: 64, tones: [64, 68, 71, 74], guides: [68, 74], role: 'I (Hicaz Karar)' },
+          { symbol: 'Fm', root: 65, tones: [65, 68, 72, 75], guides: [68, 72], role: 'bII (Renk)' },
+          { symbol: 'G', root: 67, tones: [67, 71, 74, 77], guides: [71, 74], role: 'bIII (Genişleme)' },
+          { symbol: 'E', root: 64, tones: [64, 68, 71, 74], guides: [68, 71], role: 'I (Çözülme)' }
+        ]
+      },
+      pop_1564: {
+        name: 'Pop / Melodik',
+        bpm: 92,
+        chords: [
+          { symbol: 'C', root: 60, tones: [60, 64, 67, 72], guides: [64, 67], role: 'I (Eksen)' },
+          { symbol: 'G', root: 55, tones: [55, 59, 62, 67], guides: [59, 62], role: 'V (Çeken)' },
+          { symbol: 'Am7', root: 57, tones: [57, 60, 64, 67], guides: [60, 67], role: 'vi (İlgili Minör)' },
+          { symbol: 'Fmaj7', root: 53, tones: [53, 57, 60, 64], guides: [57, 64], role: 'IV (Alt Çeken)' }
+        ]
+      }
+    };
+
+    const CURRICULUM = [
+      { id: 'w1', week: 'Hafta 1-2', title: 'Diyafram Nefesi & Uzun Ses (Long Tone) Merkezi', desc: 'Her notada ±5 cent içinde sabit ton üretme ve dudak gevşetme.', targetTab: 'coach' },
+      { id: 'w2', week: 'Hafta 3', title: 'Türk Müziği 53-Koma Sistemi & Rast / Uşşâk / Hicâz', desc: 'Koma aralıklarını duyma, basit örnekleri çalma ve göçürme.', targetTab: 'makam' },
+      { id: 'w3', week: 'Hafta 4', title: 'Majör/Minör Gamlar & 9/8 Aksak Metronom', desc: 'Gam aralık formülleri ve aksak usullerde tempo kontrolü.', targetTab: 'tools' },
+      { id: 'w4', week: 'Hafta 5', title: 'Tek Sesli Armoni: 3. ve 7. Kılavuz Sesler', desc: 'Akor yürüyüşlerinde tek nota ile armoni duyurma.', targetTab: 'scales' },
+      { id: 'w5', week: 'Hafta 6', title: 'Aralık İşitme & Çalgıda Anında Karşılık', desc: '3’lü, 4’lü ve 5’li aralıkları duyup bakmadan üfleme.', targetTab: 'ear' },
+      { id: 'w6', week: 'Hafta 7-8', title: 'Melodi Tekrarı & Kulaktan Şarkı Çıkarma', desc: 'Makam ve caz motiflerini kulaktan enstrümana aktarma.', targetTab: 'ear' }
+    ];
+
+    const EAR_MOTIFS = [
+      { name: 'Nihavend Karar Motifi', notes: [60, 62, 63, 62, 60] },
+      { name: 'Hicaz Giriş Cümlesi', notes: [64, 65, 68, 69, 68] },
+      { name: 'Rast Çıkış Motifi', notes: [67, 69, 71, 72, 71, 69, 67] },
+      { name: 'Caz 3-5-7 Çıkışı', notes: [60, 64, 67, 71] },
+      { name: 'Anadolu Pentatonik Ezgi', notes: [62, 65, 67, 65, 62] }
+    ];
+
+    const GUIDED_MISSIONS = [
+      {
+        step: 1,
+        text: '1. Isınma: Sol notasında 6 saniyelik Uzun Ses ile diyafram ve akort merkezini kur.',
+        label: 'Uzun Ses Başlat',
+        action: () => { switchTab('coach'); document.getElementById('longtone-start-btn').click(); }
+      },
+      {
+        step: 2,
+        text: '2. Temel Makamlar: Rast veya Hicaz makamının 53-koma tınısını dinle, basit örneğini çal ve farklı karar sesine göçür.',
+        label: 'Makamlara Git',
+        action: () => { switchTab('makam'); }
+      },
+      {
+        step: 3,
+        text: '3. Tek Sesli Armoni: Akor altyapısını başlat ve her ölçüde sadece 3. ve 7. kılavuz sesleri çal.',
+        label: 'Armoniye Git',
+        action: () => { switchTab('scales'); if (!state.progPlaying) toggleProgression(); }
+      },
+      {
+        step: 4,
+        text: '4. Kulaktan Çalma: Cümleyi dinle ve bakmadan çalgında çıkararak işitsel refleksini test et.',
+        label: 'Kulak Testine Başla',
+        action: () => { switchTab('ear'); playEarChallenge(false); }
+      }
+    ];
+
+    // =========================================================================
+    // 2. APP STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'jakleo_wind_academy_v2';
+    const state = {
+      instrument: 'g_clarinet',
+      activeTab: 'coach',
+      a4: 440,
+      micActive: false,
+      simActive: false,
+      simNoteMidi: null,
+      simProfile: 'ideal',
+      detectedMidi: null,
+      detectedFreq: 0,
+      detectedCents: 0,
+      rms: 0,
+      noiseGateDb: -26,
+      pitchBuffer: [],
+      smoothedCents: 0,
+      lastLockTime: 0,
+      lockedMidi: null,
+      centsHistory: [],
+      rmsHistory: [],
+      // Long tone
+      longToneRunning: false,
+      longToneProgress: 0,
+      longToneScores: [],
+      // Makam & Göçürme
+      makamKey: 'rast',
+      makamTargetRoot: 7,
+      makamPracticing: false,
+      makamStepIndex: 0,
+      makamHoldFrames: 0,
+      makamFreqs: [],
+      makamWrittenMidis: [],
+      makamExactCentsDiff: [],
+      // Western Scales
+      scaleRoot: 0,
+      scaleType: 'major',
+      scalePracticing: false,
+      scaleStepIndex: 0,
+      scaleHoldFrames: 0,
+      scaleNotesMidi: [],
+      // Harmony
+      progPlaying: false,
+      progKey: 'iiVI',
+      progStep: 0,
+      progTimer: null,
+      // Ear training
+      earStage: 'pitch',
+      earTargetNotes: [],
+      earCurrentIndex: 0,
+      earHoldFrames: 0,
+      earCorrect: 0,
+      earTotal: 0,
+      earHintVisible: false,
+      earTitle: '',
+      // Metronome
+      metroRunning: false,
+      bpm: 90,
+      meter: '4/4',
+      metroStep: 0,
+      metroTimer: null,
+      tapTimes: [],
+      // Drone
+      droneOsc: null,
+      droneGain: null,
+      droneMidi: null,
+      // Guided step
+      guidedIndex: 0,
+      profile: { xp: 0, completedModules: [], sessions: [] }
+    };
+
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('jakleo_wind_academy_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.profile.xp = Number(parsed.xp) || 0;
+            state.profile.completedModules = Array.isArray(parsed.completedModules) ? parsed.completedModules : [];
+            state.profile.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProfile() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.profile)); } catch (e) {}
+      renderHeaderStats();
+      renderProgressDashboard();
+    }
+
+    function recordSession(moduleName, category, score, note) {
+      const clampedScore = Math.max(0, Math.min(100, Math.round(score)));
+      const gainedXp = Math.max(10, Math.round(clampedScore * 0.4));
+      state.profile.xp += gainedXp;
+      state.profile.sessions.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+        instrument: INSTRUMENTS[state.instrument].name,
+        module: moduleName,
+        category,
+        score: clampedScore,
+        note
+      });
+      if (state.profile.sessions.length > 30) state.profile.sessions.pop();
+      saveProfile();
+      showToast(`${moduleName} tamamlandı! Skor: ${clampedScore}/100 (+${gainedXp} XP)`, 'success');
+    }
+
+    // =========================================================================
+    // 3. HELPERS & ANDROID-SAFE AUDIO ENGINE
+    // =========================================================================
+    function midiToFreq(midi, a4 = state.a4) { return a4 * Math.pow(2, (midi - 69) / 12); }
+    function freqToMidiFloat(freq, a4 = state.a4) { return 69 + 12 * Math.log2(freq / a4); }
+    function formatNote(midi, useTR = false) {
+      const n = ((midi % 12) + 12) % 12;
+      const oct = Math.floor(midi / 12) - 1;
+      return (useTR ? NOTE_NAMES_TR[n] : NOTE_NAMES_EN[n]) + oct;
+    }
+    function concertToWritten(concertMidi) { return concertMidi + INSTRUMENTS[state.instrument].transpose; }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-950/95 border-jakleo-emerald/60 text-emerald-100',
+        warn: 'bg-amber-950/95 border-jakleo-amber/60 text-amber-100',
+        error: 'bg-rose-950/95 border-jakleo-rose/60 text-rose-100',
+        info: 'bg-jakleo-panel/95 border-jakleo-gold/50 text-slate-100'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    let modalConfirmCallback = null;
+    function openConfirmModal(title, body, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      modalConfirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalConfirmCallback = null;
+    }
+
+    let audioCtx = null;
+    let analyser = null;
+    let micStream = null;
+    let timeBuffer = null;
+    let byteTimeBuffer = null;
+    let freqBuffer = null;
+    let animFrameId = null;
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // Unlock AudioContext on first Android touchstart/pointerdown
+    ['touchstart', 'pointerdown'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      }, { passive: true });
+    });
+
+    function playFreqTone(freq, duration = 0.65, startOffset = 0, gainVal = 0.22) {
+      const ctx = ensureAudioContext();
+      const now = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = state.instrument === 'flute' ? 'sine' : 'triangle';
+      osc2.type = state.instrument === 'g_clarinet' ? 'square' : 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(state.instrument === 'flute' ? freq * 3 : freq * 4.2, now);
+
+      const mix2 = ctx.createGain();
+      mix2.gain.setValueAtTime(state.instrument === 'flute' ? 0.05 : 0.13, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.035);
+      gain.gain.setValueAtTime(gainVal * 0.85, now + Math.max(0.05, duration - 0.09));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(filter);
+      osc2.connect(mix2);
+      mix2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc2.start(now);
+      osc.stop(now + duration + 0.02);
+      osc2.stop(now + duration + 0.02);
+    }
+
+    function playWindTone(concertMidi, duration = 0.7, startOffset = 0, gainVal = 0.22, centsOffset = 0) {
+      const freq = midiToFreq(concertMidi) * Math.pow(2, centsOffset / 1200);
+      playFreqTone(freq, duration, startOffset, gainVal);
+    }
+
+    function playChordPad(midiArray, duration = 2.0) {
+      const ctx = ensureAudioContext();
+      const now = ctx.currentTime;
+      midiArray.forEach((m, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(midiToFreq(m - (idx === 0 ? 12 : 0)), now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1200, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.075, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      });
+    }
+
+    function playMetronomeClick(accentLevel = 0, time = null) {
+      const ctx = ensureAudioContext();
+      const t = time || ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(accentLevel === 2 ? 1320 : accentLevel === 1 ? 990 : 720, t);
+      g.gain.setValueAtTime(accentLevel === 2 ? 0.35 : 0.2, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.05);
+    }
+
+    // Professional YIN Pitch Detection Algorithm (CMNDF) + Noise Gate + Instrument Band Clamp
+    function detectPitchAutocorr(buf, sampleRate, bypassGate = false) {
+      const SIZE = buf.length;
+      let rms = 0;
+      for (let i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+      rms = Math.sqrt(rms / SIZE);
+
+      // 1. Dynamic dB Noise Gate (blocks room ambience, fan, distant speech)
+      const db = 20 * Math.log10(Math.max(0.00001, rms));
+      const gateThreshold = bypassGate ? -40 : state.noiseGateDb;
+      if (db < gateThreshold) return { freq: -1, rms, db, clarity: 0 };
+
+      const inst = INSTRUMENTS[state.instrument];
+      const minHz = inst ? inst.minHz : 100;
+      const maxHz = inst ? inst.maxHz : 2100;
+
+      const halfSize = Math.floor(SIZE / 2);
+      const minTau = Math.max(12, Math.floor(sampleRate / maxHz));
+      const maxTau = Math.min(halfSize - 2, Math.floor(sampleRate / minHz));
+      if (maxTau <= minTau) return { freq: -1, rms, db, clarity: 0 };
+
+      // 2. YIN Difference Function & Cumulative Mean Normalized Difference (CMNDF)
+      const yin = new Float32Array(maxTau + 1);
+      yin[0] = 1;
+      let runningSum = 0;
+      for (let tau = 1; tau <= maxTau; tau++) {
+        let diff = 0;
+        for (let i = 0; i < halfSize; i++) {
+          const delta = buf[i] - buf[i + tau];
+          diff += delta * delta;
+        }
+        runningSum += diff;
+        yin[tau] = runningSum > 0 ? (diff * tau) / runningSum : 1;
+      }
+
+      // 3. Strict Periodicity Threshold (0.12 = >= 88% harmonic clarity; rejects non-musical room noise!)
+      const YIN_THRESHOLD = 0.12;
+      let tauEstimate = -1;
+      for (let tau = minTau; tau < maxTau; tau++) {
+        if (yin[tau] < YIN_THRESHOLD) {
+          while (tau + 1 < maxTau && yin[tau + 1] < yin[tau]) tau++;
+          tauEstimate = tau;
+          break;
+        }
+      }
+      if (tauEstimate === -1) return { freq: -1, rms, db, clarity: 0 };
+
+      // 4. Parabolic Interpolation for sub-cent accuracy
+      let betterTau = tauEstimate;
+      if (tauEstimate > 1 && tauEstimate < maxTau) {
+        const s0 = yin[tauEstimate - 1], s1 = yin[tauEstimate], s2 = yin[tauEstimate + 1];
+        const denom = 2 * (2 * s1 - s2 - s0);
+        if (Math.abs(denom) > 1e-9) betterTau = tauEstimate + (s2 - s0) / denom;
+      }
+
+      const freq = sampleRate / betterTau;
+      const clarity = Math.max(0, Math.min(1, 1 - yin[tauEstimate]));
+      if (freq < minHz || freq > maxHz) return { freq: -1, rms, db, clarity: 0 };
+      return { freq, rms, db, clarity };
+    }
+
+    function showMicHelper(title, desc) {
+      document.getElementById('mic-helper-title').textContent = title;
+      document.getElementById('mic-helper-desc').innerHTML = desc;
+      document.getElementById('mic-helper-banner').classList.remove('hidden');
+    }
+
+    async function toggleMicrophone() {
+      const btn = document.getElementById('mic-toggle-btn');
+      const dot = document.getElementById('mic-dot');
+      const label = document.getElementById('mic-btn-label');
+
+      if (state.micActive) {
+        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+        state.micActive = false;
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        label.textContent = 'Mikrofonu Aç';
+        btn.classList.remove('border-jakleo-emerald', 'bg-jakleo-emerald/20', 'text-emerald-200');
+        showToast('Mikrofon kapatıldı.', 'info');
+        return;
+      }
+
+      const ctx = ensureAudioContext();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showMicHelper(
+          'Önizleme Penceresi Canlı Mikrofonu Engelliyor',
+          'Android telefonunuzda bu önizleme penceresi canlı mikrofon akışına izin vermiyor. <strong>Telefon Mikrofonuyla Kaydet &amp; Analiz Et</strong> ile hemen ses kaydedip analiz ettirebilir veya <strong>Android Chrome İçin İndir (.html)</strong> ile dosyayı indirip Chrome’da açarak canlı mikrofonu tam kullanabilirsiniz.'
+        );
+        showToast('Canlı mikrofon engelli — Android kayıt ve indirme seçenekleri açıldı.', 'warn');
+        return;
+      }
+
+      try {
+        // 3-tier Android-safe getUserMedia cascade
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+          });
+        } catch (e1) {
+          try {
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+          } catch (e2) {
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+        }
+
+        if (ctx.state === 'suspended') await ctx.resume();
+        const source = ctx.createMediaStreamSource(micStream);
+        // Hardware-level Band-Pass Filter: removes low room rumble (<110Hz) and high hiss (>2400Hz)
+        const hpFilter = ctx.createBiquadFilter();
+        hpFilter.type = 'highpass';
+        hpFilter.frequency.setValueAtTime(110, ctx.currentTime);
+        hpFilter.Q.setValueAtTime(0.7, ctx.currentTime);
+
+        const lpFilter = ctx.createBiquadFilter();
+        lpFilter.type = 'lowpass';
+        lpFilter.frequency.setValueAtTime(2400, ctx.currentTime);
+        lpFilter.Q.setValueAtTime(0.7, ctx.currentTime);
+
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
+        analyser.smoothingTimeConstant = 0.82;
+        source.connect(hpFilter);
+        hpFilter.connect(lpFilter);
+        lpFilter.connect(analyser);
+        timeBuffer = new Float32Array(analyser.fftSize);
+        byteTimeBuffer = new Uint8Array(analyser.fftSize);
+        freqBuffer = new Uint8Array(analyser.frequencyBinCount);
+
+        state.micActive = true;
+        state.simNoteMidi = null;
+        document.getElementById('mic-helper-banner').classList.add('hidden');
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-jakleo-emerald animate-pulse';
+        label.textContent = 'Dinleniyor';
+        btn.classList.add('border-jakleo-emerald', 'bg-jakleo-emerald/20', 'text-emerald-200');
+        showToast('Mikrofon aktif! Çalgınla üflemeye başlayabilirsin.', 'success');
+      } catch (err) {
+        const errName = err && err.name ? err.name : 'PermissionError';
+        showMicHelper(
+          `Canlı Mikrofon İzni Alınamadı (${errName})`,
+          'Telefonunuzda bu önizleme ortamı canlı mikrofon iznini engelliyor olabilir. Aşağıdan <strong>Telefon Mikrofonuyla Kaydet &amp; Analiz Et</strong> ile doğrudan Android mikrofonundan ses kaydı alıp analiz ettirebilir veya <strong>.html dosyasını indirip</strong> telefonunuzun Chrome tarayıcısında açarak canlı mikrofonu kullanabilirsiniz.'
+        );
+        showToast('Canlı mikrofon kısıtlı — Android kayıt/indirme çubuğu açıldı.', 'warn');
+      }
+    }
+
+    async function analyzeRecordedAudioFile(file) {
+      if (!file) return;
+      try {
+        showToast('Ses kaydınız analiz ediliyor...', 'info');
+        const ctx = ensureAudioContext();
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuf = await ctx.decodeAudioData(arrayBuf);
+        const channel = audioBuf.getChannelData(0);
+        const sr = audioBuf.sampleRate;
+        const winSize = 2048;
+        const hop = 1024;
+
+        const detectedPitches = [];
+        const detectedRms = [];
+        for (let i = 0; i + winSize < channel.length; i += hop) {
+          const slice = channel.subarray(i, i + winSize);
+          const res = detectPitchAutocorr(slice, sr, true);
+          if (res.freq > 0) {
+            detectedPitches.push(res.freq);
+            detectedRms.push(res.rms);
+          }
+        }
+
+        if (detectedPitches.length === 0) {
+          showToast('Kayıtta net bir çalgı sesi algılanamadı. Çalgıya biraz daha yakın ve uzun üfleyerek tekrar deneyin.', 'warn');
+          return;
+        }
+
+        const sortedFreqs = [...detectedPitches].sort((a, b) => a - b);
+        const medFreq = sortedFreqs[Math.floor(sortedFreqs.length / 2)];
+        const midiFloat = freqToMidiFloat(medFreq);
+        const midiNearest = Math.round(midiFloat);
+        const cents = Math.round((midiFloat - midiNearest) * 100);
+        const avgRms = detectedRms.reduce((a, b) => a + b, 0) / detectedRms.length;
+        const rmsVar = Math.sqrt(detectedRms.reduce((a, b) => a + Math.pow(b - avgRms, 2), 0) / detectedRms.length);
+        const centsArr = detectedPitches.map(f => (freqToMidiFloat(f) - midiNearest) * 100);
+        const centsVar = Math.sqrt(centsArr.reduce((a, b) => a + Math.pow(b - cents, 2), 0) / centsArr.length);
+
+        const intonation = Math.max(0, Math.min(100, Math.round(100 - Math.abs(cents) * 2)));
+        const breath = Math.max(25, Math.min(100, Math.round(100 - (avgRms > 0 ? (rmsVar / avgRms) * 120 : 35))));
+        const stability = Math.max(20, Math.min(100, Math.round(100 - centsVar * 3.5)));
+        const tone = Math.round((intonation + stability) / 2);
+
+        lastFeedbackUpdate = 0;
+        updateLiveUI(midiNearest, cents, medFreq, avgRms, {
+          intonation, breath, tone, stability,
+          isAiry: avgRms < 0.035,
+          isShaky: centsVar > 12 || (avgRms > 0 && rmsVar / avgRms > 0.3)
+        });
+        document.getElementById('live-status-badge').textContent = 'Kayıt Analiz Edildi';
+        recordSession(`Kayıt Analizi (${formatNote(concertToWritten(midiNearest), true)})`, 'intonation', Math.round((intonation + breath + stability) / 3), `Medyan ${cents > 0 ? '+' : ''}${cents}¢ sapma.`);
+      } catch (err) {
+        showToast('Ses kaydı çözümlenemedi. Lütfen tekrar deneyin.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 4. REAL-TIME AUDIO LOOP & VISUALIZER
+    // =========================================================================
+    function startAudioLoop() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      const canvas = document.getElementById('audio-visualizer');
+      const ctx2d = canvas.getContext('2d');
+
+      function frame() {
+        animFrameId = requestAnimationFrame(frame);
+        let freq = -1, rms = 0, centroidNorm = 0.5, isAiry = false, isShaky = false;
+
+        if (state.micActive && analyser && timeBuffer) {
+          if (typeof analyser.getFloatTimeDomainData === 'function') {
+            analyser.getFloatTimeDomainData(timeBuffer);
+          } else if (byteTimeBuffer) {
+            analyser.getByteTimeDomainData(byteTimeBuffer);
+            for (let i = 0; i < byteTimeBuffer.length; i++) timeBuffer[i] = (byteTimeBuffer[i] - 128) / 128;
+          }
+          analyser.getByteFrequencyData(freqBuffer);
+          const res = detectPitchAutocorr(timeBuffer, audioCtx.sampleRate);
+          freq = res.freq;
+          rms = res.rms;
+
+          let weightedSum = 0, magSum = 0, highFreqEnergy = 0;
+          const binHz = audioCtx.sampleRate / analyser.fftSize;
+          for (let i = 1; i < freqBuffer.length; i++) {
+            const m = freqBuffer[i];
+            weightedSum += m * (i * binHz);
+            magSum += m;
+            if (i * binHz > 3200) highFreqEnergy += m;
+          }
+          const centroidHz = magSum > 0 ? weightedSum / magSum : 0;
+          centroidNorm = Math.min(1, centroidHz / 3000);
+          isAiry = magSum > 0 && (highFreqEnergy / magSum) > 0.24;
+        } else if (state.simNoteMidi !== null) {
+          const t = performance.now() / 1000;
+          let centOffset = 0;
+          rms = 0.14;
+          centroidNorm = 0.45;
+          if (state.simProfile === 'sharp') centOffset = 22 + Math.sin(t * 4) * 2;
+          else if (state.simProfile === 'flat') centOffset = -24 + Math.sin(t * 3) * 2;
+          else if (state.simProfile === 'airy') { centOffset = -4; rms = 0.08; isAiry = true; centroidNorm = 0.82; }
+          else if (state.simProfile === 'shaky') { centOffset = Math.sin(t * 14) * 16; rms = 0.11 + Math.sin(t * 11) * 0.06; isShaky = true; }
+          else { centOffset = Math.sin(t * 3) * 1.8; }
+          freq = midiToFreq(state.simNoteMidi) * Math.pow(2, centOffset / 1200);
+        }
+
+        drawVisualizer(canvas, ctx2d, freq > 0, rms);
+
+        const nowMs = performance.now();
+        let lockedFreq = -1;
+        if (freq > 0) {
+          state.pitchBuffer.push(freq);
+          if (state.pitchBuffer.length > 7) state.pitchBuffer.shift();
+          // Require at least 4 stable frames agreeing within ~40 cents before locking
+          if (state.pitchBuffer.length >= 4) {
+            const sorted = [...state.pitchBuffer].sort((a, b) => a - b);
+            const med = sorted[Math.floor(sorted.length / 2)];
+            let agreeCount = 0;
+            for (const f of state.pitchBuffer) {
+              if (Math.abs(1200 * Math.log2(f / med)) <= 40) agreeCount++;
+            }
+            if (agreeCount >= 4) {
+              lockedFreq = med;
+              state.lastLockTime = nowMs;
+            }
+          }
+        } else if (nowMs - state.lastLockTime > 260) {
+          state.pitchBuffer = [];
+        }
+
+        const lockPill = document.getElementById('signal-lock-pill');
+        if (lockedFreq > 0) {
+          if (lockPill) {
+            lockPill.textContent = 'Ana Ses Kilitlendi ✓';
+            lockPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-jakleo-emerald/20 text-emerald-300';
+          }
+          freq = lockedFreq;
+          const midiFloat = freqToMidiFloat(freq);
+          const midiNearest = Math.round(midiFloat);
+          const rawCents = (midiFloat - midiNearest) * 100;
+          // Smooth exponential moving average so tuner needle glides steadily without jitter
+          if (state.lockedMidi !== midiNearest) {
+            state.smoothedCents = rawCents;
+            state.lockedMidi = midiNearest;
+          } else {
+            state.smoothedCents = state.smoothedCents * 0.72 + rawCents * 0.28;
+          }
+          const cents = Math.round(state.smoothedCents);
+
+          state.detectedFreq = freq;
+          state.detectedMidi = midiNearest;
+          state.detectedCents = cents;
+          state.rms = rms;
+
+          state.centsHistory.push(cents);
+          if (state.centsHistory.length > 24) state.centsHistory.shift();
+          state.rmsHistory.push(rms);
+          if (state.rmsHistory.length > 24) state.rmsHistory.shift();
+
+          const avgCents = state.centsHistory.reduce((a, b) => a + b, 0) / state.centsHistory.length;
+          const centsVar = Math.sqrt(state.centsHistory.reduce((a, b) => a + Math.pow(b - avgCents, 2), 0) / state.centsHistory.length);
+          const avgRms = state.rmsHistory.reduce((a, b) => a + b, 0) / state.rmsHistory.length;
+          const rmsVar = Math.sqrt(state.rmsHistory.reduce((a, b) => a + Math.pow(b - avgRms, 2), 0) / state.rmsHistory.length);
+          if (centsVar > 9 || (avgRms > 0 && rmsVar / avgRms > 0.28)) isShaky = true;
+
+          const intonationScore = Math.max(0, Math.min(100, Math.round(100 - Math.abs(cents) * 2.1)));
+          const breathScore = Math.max(20, Math.min(100, Math.round(100 - (avgRms > 0 ? (rmsVar / avgRms) * 140 : 40))));
+          const toneScore = isAiry ? 52 : Math.max(55, Math.min(100, Math.round(96 - Math.abs(centroidNorm - 0.45) * 65)));
+          const stabilityScore = Math.max(15, Math.min(100, Math.round(100 - centsVar * 5.5)));
+
+          updateLiveUI(midiNearest, cents, freq, rms, {
+            intonation: intonationScore, breath: breathScore, tone: toneScore, stability: stabilityScore, isAiry, isShaky
+          });
+
+          processLongTone(midiNearest, cents, intonationScore, breathScore);
+          processMakamPractice(freq);
+          processScalePractice(midiNearest, cents);
+          processEarTrainingPitch(midiNearest, cents);
+        } else {
+          const curDb = rms > 0.0001 ? Math.max(-60, Math.round(20 * Math.log10(rms))) : -60;
+          document.getElementById('live-status-badge').textContent = state.micActive ? 'Çalgı Sesi Bekleniyor' : 'Beklemede';
+          document.getElementById('rms-meter-label').textContent = state.micActive ? `dB: ${curDb}` : 'dB: -∞';
+          if (lockPill) {
+            lockPill.textContent = state.micActive ? 'Ortam Gürültüsü Filtreleniyor' : 'Beklemede';
+            lockPill.className = 'text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+          }
+          if (nowMs - state.lastLockTime > 650 && state.lockedMidi !== null) {
+            state.lockedMidi = null;
+            document.getElementById('live-written-note').textContent = '--';
+            document.getElementById('live-written-solfege').textContent = 'Çalgı sesi bekleniyor';
+            document.getElementById('live-cents').textContent = '0¢';
+            document.getElementById('live-cents').className = 'text-2xl sm:text-3xl font-bold text-slate-400 mt-1';
+            document.getElementById('live-intonation-label').textContent = 'Eşik altında';
+            document.getElementById('live-concert-note').textContent = '--';
+            document.getElementById('live-freq').textContent = '0.0 Hz';
+            document.getElementById('tuner-note-big').textContent = '--';
+            document.getElementById('tuner-cents-big').textContent = '0¢';
+            document.getElementById('tuner-hz-big').textContent = '0.0 Hz';
+            document.getElementById('tuner-needle').setAttribute('transform', 'rotate(0 130 130)');
+          }
+        }
+      }
+      frame();
+    }
+
+    function drawVisualizer(canvas, ctx2d, hasSignal, rms) {
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.max(200, Math.floor(rect.width));
+        canvas.height = Math.max(120, Math.floor(rect.height));
+      }
+      const w = canvas.width, h = canvas.height;
+      ctx2d.clearRect(0, 0, w, h);
+
+      ctx2d.strokeStyle = 'rgba(255,255,255,0.04)';
+      for (let y = h / 4; y < h; y += h / 4) {
+        ctx2d.beginPath(); ctx2d.moveTo(0, y); ctx2d.lineTo(w, y); ctx2d.stroke();
+      }
+
+      const bars = 36;
+      const barW = w / bars;
+      const now = performance.now() / 1000;
+      for (let i = 0; i < bars; i++) {
+        let val = 0.04;
+        if (state.micActive && freqBuffer) {
+          const idx = Math.floor((i / bars) * (freqBuffer.length * 0.25));
+          val = freqBuffer[idx] / 255;
+        } else if (hasSignal) {
+          val = Math.min(1, (Math.exp(-Math.pow((i - 6) / 3, 2)) * 0.85 + Math.exp(-Math.pow((i - 14) / 3.5, 2)) * 0.5) * (0.85 + 0.15 * Math.sin(now * 9 + i)));
+        }
+        const barH = Math.max(4, val * (h - 24));
+        const grad = ctx2d.createLinearGradient(0, h, 0, h - barH);
+        grad.addColorStop(0, 'rgba(212, 175, 55, 0.25)');
+        grad.addColorStop(1, hasSignal ? 'rgba(240, 210, 122, 0.9)' : 'rgba(100, 116, 139, 0.25)');
+        ctx2d.fillStyle = grad;
+        ctx2d.fillRect(i * barW + 2, h - barH, Math.max(2, barW - 4), barH);
+      }
+
+      ctx2d.beginPath();
+      ctx2d.strokeStyle = hasSignal ? '#38BDF8' : 'rgba(148, 163, 184, 0.2)';
+      ctx2d.lineWidth = 2;
+      for (let x = 0; x < w; x += 4) {
+        let sample = 0;
+        if (state.micActive && timeBuffer) sample = timeBuffer[Math.floor((x / w) * timeBuffer.length)];
+        else if (hasSignal) sample = Math.sin((x / w) * Math.PI * 10 + now * 16) * rms * 2.2;
+        const y = h / 2 + sample * (h * 0.36);
+        if (x === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+      }
+      ctx2d.stroke();
+    }
+
+    let lastFeedbackUpdate = 0;
+    function updateLiveUI(concertMidi, cents, freq, rms, metrics) {
+      const writtenMidi = concertToWritten(concertMidi);
+      const writtenEN = formatNote(writtenMidi, false);
+      const writtenTR = formatNote(writtenMidi, true);
+      const concertEN = formatNote(concertMidi, false);
+      const db = Math.max(-60, Math.round(20 * Math.log10(Math.max(0.0001, rms))));
+
+      document.getElementById('live-status-badge').textContent = state.micActive ? 'Canlı Mikrofon' : 'Test Modu';
+      document.getElementById('rms-meter-label').textContent = `dB: ${db}`;
+      document.getElementById('live-written-note').textContent = writtenEN;
+      document.getElementById('live-written-solfege').textContent = writtenTR;
+      document.getElementById('live-concert-note').textContent = concertEN;
+      document.getElementById('live-freq').textContent = `${freq.toFixed(1)} Hz`;
+
+      const centsText = `${cents > 0 ? '+' : ''}${cents}¢`;
+      const centsEl = document.getElementById('live-cents');
+      centsEl.textContent = centsText;
+      const inTune = Math.abs(cents) <= 7;
+      centsEl.className = `text-2xl sm:text-3xl font-bold mt-1 ${inTune ? 'text-jakleo-emerald' : Math.abs(cents) <= 15 ? 'text-jakleo-amber' : 'text-jakleo-rose'}`;
+      document.getElementById('live-intonation-label').textContent = inTune ? 'Tam Merkezde ✓' : (cents > 0 ? 'Tiz (Sıkı)' : 'Pes (Düşük)');
+
+      document.getElementById('metric-intonation-val').textContent = `${metrics.intonation}%`;
+      document.getElementById('metric-intonation-bar').style.width = `${metrics.intonation}%`;
+      document.getElementById('metric-breath-val').textContent = `${metrics.breath}%`;
+      document.getElementById('metric-breath-bar').style.width = `${metrics.breath}%`;
+      document.getElementById('metric-tone-val').textContent = `${metrics.tone}%`;
+      document.getElementById('metric-tone-bar').style.width = `${metrics.tone}%`;
+      document.getElementById('metric-stability-val').textContent = `${metrics.stability}%`;
+      document.getElementById('metric-stability-bar').style.width = `${metrics.stability}%`;
+
+      document.getElementById('tuner-note-big').textContent = writtenEN;
+      document.getElementById('tuner-cents-big').textContent = centsText;
+      document.getElementById('tuner-hz-big').textContent = `${freq.toFixed(1)} Hz`;
+      document.getElementById('tuner-concert-big').textContent = `Konser: ${concertEN}`;
+      const angle = Math.max(-75, Math.min(75, cents * 1.5));
+      document.getElementById('tuner-needle').setAttribute('transform', `rotate(${angle} 130 130)`);
+
+      const now = performance.now();
+      if (now - lastFeedbackUpdate > 350) {
+        lastFeedbackUpdate = now;
+        const inst = INSTRUMENTS[state.instrument];
+        let msg = inst.diagnose.ideal, tag = 'Mükemmel', tagClass = 'bg-emerald-500/20 text-emerald-300';
+        if (metrics.isAiry) { msg = inst.diagnose.airy; tag = 'Havalı Ton'; tagClass = 'bg-amber-500/20 text-amber-300'; }
+        else if (metrics.isShaky) { msg = inst.diagnose.shaky; tag = 'Nefes Desteği'; tagClass = 'bg-amber-500/20 text-amber-300'; }
+        else if (cents > 10) { msg = inst.diagnose.sharp.replace('{c}', String(cents)); tag = 'Tiz (+Cent)'; tagClass = 'bg-rose-500/20 text-rose-300'; }
+        else if (cents < -10) { msg = inst.diagnose.flat.replace('{c}', String(cents)); tag = 'Pes (-Cent)'; tagClass = 'bg-rose-500/20 text-rose-300'; }
+
+        document.getElementById('teacher-feedback-box').innerHTML = `
+          <div class="text-xs text-jakleo-goldLight font-semibold mb-1">${writtenTR} (${writtenEN}) Analizi:</div>
+          <div>${msg}</div>
+        `;
+        const tagEl = document.getElementById('teacher-mood-tag');
+        tagEl.textContent = tag;
+        tagEl.className = `text-[11px] px-2.5 py-0.5 rounded-full font-semibold ${tagClass}`;
+      }
+    }
+
+    // =========================================================================
+    // 5. LONG TONE, MAKAM 53-KOMA & TRANSPOSITION, SCALES, HARMONY, EAR
+    // =========================================================================
+    function processLongTone(concertMidi, cents, intonationScore, breathScore) {
+      if (!state.longToneRunning) return;
+      const targetWritten = Number(document.getElementById('longtone-target').value);
+      const writtenMidi = concertToWritten(concertMidi);
+      if ((writtenMidi % 12) === (targetWritten % 12)) {
+        state.longToneProgress += 0.017;
+        state.longToneScores.push((intonationScore + breathScore) / 2);
+        const pct = Math.min(100, (state.longToneProgress / 6.0) * 100);
+        document.getElementById('longtone-progress').style.width = `${pct}%`;
+        document.getElementById('longtone-timer').textContent = `${Math.min(6, state.longToneProgress).toFixed(1)} / 6.0 sn`;
+        document.getElementById('longtone-status').textContent = Math.abs(cents) <= 8 ? 'Harika! Nefesini sabit tut...' : 'Notayı yakaladın, akordu merkezle...';
+        if (state.longToneProgress >= 6.0) {
+          state.longToneRunning = false;
+          const avg = state.longToneScores.reduce((a, b) => a + b, 0) / Math.max(1, state.longToneScores.length);
+          document.getElementById('longtone-status').textContent = `Tamamlandı! Ortalama Skor: ${Math.round(avg)}/100`;
+          recordSession(`Uzun Ses (${formatNote(targetWritten, true)})`, 'intonation', avg, avg >= 85 ? 'Çok kararlı nefes ve temiz merkez.' : 'Nefes desteği geliştirilmeli.');
+          advanceGuidedMission();
+        }
+      }
+    }
+
+    function initMakamModule() {
+      const pills = document.getElementById('makam-pills-grid');
+      const sel = document.getElementById('makam-select');
+      const entries = Object.entries(TURKISH_MAKAMS);
+      sel.innerHTML = entries.map(([k, m]) => `<option value="${k}">${m.name}</option>`).join('');
+      pills.innerHTML = entries.map(([k, m]) =>
+        `<button type="button" data-makam="${k}" class="makam-pill min-h-[38px] px-3 py-1.5 rounded-xl border border-jakleo-border bg-jakleo-bg/75 text-xs font-semibold text-slate-300 hover:border-jakleo-gold/60 transition">${m.name}</button>`
+      ).join('');
+
+      pills.querySelectorAll('.makam-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.makamKey = btn.dataset.makam;
+          state.makamTargetRoot = TURKISH_MAKAMS[state.makamKey].homeRoot;
+          document.getElementById('makam-transpose-select').value = String(state.makamTargetRoot);
+          state.makamPracticing = false;
+          document.getElementById('makam-practice-bar').classList.add('hidden');
+          document.getElementById('practice-makam-label').textContent = 'Diziyi Çal & Test Et';
+          renderMakamView();
+        });
+      });
+
+      const tSel = document.getElementById('makam-transpose-select');
+      tSel.innerHTML = NOTE_NAMES_TR.map((n, i) => `<option value="${i}" class="bg-jakleo-panel">${n} (${NOTE_NAMES_EN[i]}) Karar</option>`).join('');
+      tSel.value = String(state.makamTargetRoot);
+      renderMakamView();
+    }
+
+    function renderMakamView() {
+      const m = TURKISH_MAKAMS[state.makamKey];
+      document.querySelectorAll('.makam-pill').forEach(b => b.classList.toggle('active', b.dataset.makam === state.makamKey));
+      document.getElementById('makam-select').value = state.makamKey;
+      document.getElementById('makam-transpose-select').value = String(state.makamTargetRoot);
+
+      const shift = ((state.makamTargetRoot - m.homeRoot) + 12) % 12;
+      const shiftSigned = shift > 6 ? shift - 12 : shift;
+
+      // Written root MIDI in octave 4, Concert root MIDI adjusted for selected instrument
+      const baseWrittenMidi = 60 + state.makamTargetRoot;
+      const baseConcertMidi = baseWrittenMidi - INSTRUMENTS[state.instrument].transpose;
+      const baseConcertFreq = midiToFreq(baseConcertMidi);
+
+      // Compute exact 53-koma frequencies and nearest 12-TET written note + cent deviation
+      state.makamFreqs = m.komas.map(k => baseConcertFreq * Math.pow(2, k / 53));
+      state.makamWrittenMidis = m.komas.map(k => Math.round(baseWrittenMidi + (k * 12) / 53));
+      state.makamExactCentsDiff = m.komas.map((k, idx) => {
+        const exactSemis = (k * 12) / 53;
+        const nearestSemi = state.makamWrittenMidis[idx] - baseWrittenMidi;
+        return Math.round((exactSemis - nearestSemi) * 100);
+      });
+
+      const newKararLabel = `${NOTE_NAMES_TR[state.makamTargetRoot]} (${NOTE_NAMES_EN[state.makamTargetRoot]})`;
+      document.getElementById('makam-karar-info').textContent = `${m.homePerde} → ${newKararLabel}`;
+      document.getElementById('makam-shift-info').textContent = shiftSigned === 0 ? 'Yerinde (Orijinal Karar)' : `${shiftSigned > 0 ? '+' : ''}${shiftSigned} yarım ses göçürüldü (Şed)`;
+      document.getElementById('makam-guclu-info').textContent = `${formatNote(state.makamWrittenMidis[m.gucluIdx], true)} (${m.perdeNames[m.gucluIdx]})`;
+      document.getElementById('makam-seyir-info').textContent = `Seyir: ${m.seyir}`;
+      document.getElementById('makam-yapi-info').textContent = m.yapi;
+      document.getElementById('makam-formula-text').textContent = m.formula;
+      document.getElementById('makam-koma-info').textContent = m.komaTip;
+
+      const grid = document.getElementById('makam-notes-grid');
+      grid.innerHTML = m.komas.map((k, idx) => {
+        const wMidi = state.makamWrittenMidis[idx];
+        const centDiff = state.makamExactCentsDiff[idx];
+        const isGuclu = idx === m.gucluIdx;
+        const isCurrent = state.makamPracticing && idx === state.makamStepIndex;
+        const isDone = state.makamPracticing && idx < state.makamStepIndex;
+        const showKoma = Math.abs(centDiff) >= 8;
+        return `
+          <button type="button" data-idx="${idx}" class="makam-note-card min-h-[86px] p-3 rounded-xl border text-center transition ${
+            isDone ? 'bg-jakleo-emerald/20 border-jakleo-emerald text-emerald-200' :
+            isCurrent ? 'bg-jakleo-gold/25 border-jakleo-gold ring-2 ring-jakleo-gold/40 text-white' :
+            isGuclu ? 'bg-jakleo-gold/10 border-jakleo-gold/50 text-white' :
+            'bg-jakleo-bg/75 border-jakleo-border hover:border-jakleo-gold/60 text-slate-200'
+          }">
+            <div class="text-[10px] ${isGuclu ? 'text-jakleo-goldLight font-bold' : 'text-slate-400'}">${isGuclu ? '★ Güçlü' : m.perdeNames[idx]}</div>
+            <div class="text-base sm:text-lg font-extrabold mt-0.5">${formatNote(wMidi, true)}</div>
+            <div class="text-[11px] text-slate-400">${formatNote(wMidi, false)} • ${k}k</div>
+            <div class="text-[10px] mt-1 font-semibold ${showKoma ? 'text-jakleo-sky' : 'text-slate-500'}">
+              ${showKoma ? `${centDiff > 0 ? '+' : ''}${centDiff}¢ koma` : 'Tam perde'}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.makam-note-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          playFreqTone(state.makamFreqs[idx], 0.72);
+        });
+      });
+
+      if (state.makamPracticing) {
+        const idx = state.makamStepIndex;
+        const wMidi = state.makamWrittenMidis[idx];
+        const cDiff = state.makamExactCentsDiff[idx];
+        document.getElementById('makam-target-note').textContent = `${formatNote(wMidi, true)} (${m.perdeNames[idx]})`;
+        document.getElementById('makam-practice-koma-hint').textContent = Math.abs(cDiff) >= 8 ? `(${cDiff > 0 ? '+' : ''}${cDiff}¢ koma ile üfle)` : '(Temiz üfle)';
+        document.getElementById('makam-practice-step').textContent = `${idx}/${m.komas.length}`;
+      }
+
+      // Render Beginner Melodic Example for this Makam
+      document.getElementById('makam-example-title').textContent = m.exampleTitle;
+      document.getElementById('makam-example-desc').textContent = m.exampleDesc;
+      const exContainer = document.getElementById('makam-example-notes');
+      exContainer.innerHTML = m.exampleSteps.map((degIdx, stepIdx) => {
+        const wMidi = state.makamWrittenMidis[degIdx];
+        const cDiff = state.makamExactCentsDiff[degIdx];
+        return `
+          <button type="button" id="makam-ex-step-${stepIdx}" data-deg="${degIdx}" class="makam-ex-pill min-h-[42px] px-3 py-1.5 rounded-xl bg-jakleo-bg border border-jakleo-border hover:border-jakleo-gold text-xs font-bold text-slate-200 transition">
+            ${formatNote(wMidi, true)}${Math.abs(cDiff) >= 8 ? `<span class="text-jakleo-sky ml-0.5 text-[10px]">(${cDiff > 0 ? '+' : ''}${cDiff}¢)</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      exContainer.querySelectorAll('.makam-ex-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playFreqTone(state.makamFreqs[Number(btn.dataset.deg)], 0.6);
+        });
+      });
+    }
+
+    function playMakamExample(slow = false) {
+      const m = TURKISH_MAKAMS[state.makamKey];
+      const gap = slow ? 0.78 : 0.44;
+      const dur = slow ? 0.7 : 0.38;
+      m.exampleSteps.forEach((degIdx, i) => {
+        playFreqTone(state.makamFreqs[degIdx], dur, i * gap, 0.24);
+        setTimeout(() => {
+          document.querySelectorAll('.makam-ex-pill').forEach(p => p.classList.remove('border-jakleo-gold', 'bg-jakleo-gold/25', 'text-jakleo-goldLight'));
+          const activePill = document.getElementById(`makam-ex-step-${i}`);
+          if (activePill) activePill.classList.add('border-jakleo-gold', 'bg-jakleo-gold/25', 'text-jakleo-goldLight');
+        }, i * gap * 1000);
+      });
+      setTimeout(() => {
+        document.querySelectorAll('.makam-ex-pill').forEach(p => p.classList.remove('border-jakleo-gold', 'bg-jakleo-gold/25', 'text-jakleo-goldLight'));
+      }, (m.exampleSteps.length * gap + 0.3) * 1000);
+    }
+
+    function processMakamPractice(detectedFreq) {
+      if (!state.makamPracticing || state.activeTab !== 'makam') return;
+      const targetFreq = state.makamFreqs[state.makamStepIndex];
+      const diffCents = Math.abs(1200 * Math.log2(detectedFreq / targetFreq));
+      // Allow octave equivalence
+      const diffMod = Math.min(diffCents, Math.abs(diffCents - 1200), Math.abs(diffCents - 2400));
+      if (diffMod <= 32) {
+        state.makamHoldFrames++;
+        if (state.makamHoldFrames >= 12) {
+          state.makamHoldFrames = 0;
+          state.makamStepIndex++;
+          if (state.makamStepIndex >= state.makamFreqs.length) {
+            state.makamPracticing = false;
+            document.getElementById('makam-practice-bar').classList.add('hidden');
+            document.getElementById('practice-makam-label').textContent = 'Diziyi Çal & Test Et';
+            const m = TURKISH_MAKAMS[state.makamKey];
+            recordSession(`Makam: ${m.name} (${NOTE_NAMES_TR[state.makamTargetRoot]})`, 'intonation', 95, '53-koma makam dizisi başarıyla çalındı.');
+            advanceGuidedMission();
+          }
+          renderMakamView();
+        }
+      }
+    }
+
+    function initScaleSelectors() {
+      document.getElementById('scale-root').innerHTML = NOTE_NAMES_TR.map((n, i) => `<option value="${i}" class="bg-jakleo-panel">${n} (${NOTE_NAMES_EN[i]})</option>`).join('');
+      document.getElementById('scale-type').innerHTML = Object.entries(SCALES).map(([k, s]) => `<option value="${k}" class="bg-jakleo-panel">${s.name}</option>`).join('');
+      renderScaleView();
+    }
+
+    function renderScaleView() {
+      const scale = SCALES[state.scaleType];
+      const baseWrittenMidi = 60 + Number(state.scaleRoot);
+      state.scaleNotesMidi = scale.intervals.map(iv => baseWrittenMidi + iv);
+
+      document.getElementById('scale-theory-desc').textContent = scale.desc;
+      document.getElementById('scale-formula-badges').innerHTML = scale.steps.map(st =>
+        `<span class="px-2 py-0.5 rounded-md text-xs font-bold ${st === 'Y' ? 'bg-jakleo-sky/20 text-jakleo-sky border border-jakleo-sky/40' : 'bg-jakleo-gold/15 text-jakleo-goldLight border border-jakleo-gold/30'}">${st}</span>`
+      ).join('');
+
+      const grid = document.getElementById('scale-notes-grid');
+      grid.innerHTML = state.scaleNotesMidi.map((wMidi, idx) => {
+        const cMidi = wMidi - INSTRUMENTS[state.instrument].transpose;
+        const isCurrent = state.scalePracticing && idx === state.scaleStepIndex;
+        const isDone = state.scalePracticing && idx < state.scaleStepIndex;
+        return `
+          <button type="button" data-cmidi="${cMidi}" class="scale-note-card min-h-[82px] p-3 rounded-xl border text-center transition ${
+            isDone ? 'bg-jakleo-emerald/20 border-jakleo-emerald text-emerald-200' :
+            isCurrent ? 'bg-jakleo-gold/25 border-jakleo-gold ring-2 ring-jakleo-gold/40 text-white' :
+            'bg-jakleo-bg/75 border-jakleo-border hover:border-jakleo-gold/60 text-slate-200'
+          }">
+            <div class="text-[10px] text-slate-400">${idx + 1}. Derece</div>
+            <div class="text-base sm:text-lg font-extrabold mt-0.5">${formatNote(wMidi, true)}</div>
+            <div class="text-[11px] text-slate-400">${formatNote(wMidi, false)}</div>
+            <div class="text-[10px] text-slate-500 mt-1">Konser: ${formatNote(cMidi, false)}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.scale-note-card').forEach(btn => {
+        btn.addEventListener('click', () => playWindTone(Number(btn.dataset.cmidi), 0.65));
+      });
+
+      if (state.scalePracticing) {
+        const targetW = state.scaleNotesMidi[state.scaleStepIndex];
+        document.getElementById('scale-target-note').textContent = `${formatNote(targetW, true)} (${formatNote(targetW, false)})`;
+        document.getElementById('scale-practice-step').textContent = `${state.scaleStepIndex}/${state.scaleNotesMidi.length}`;
+      }
+    }
+
+    function processScalePractice(concertMidi, cents) {
+      if (!state.scalePracticing || state.activeTab !== 'scales') return;
+      const targetWritten = state.scaleNotesMidi[state.scaleStepIndex];
+      const playedWritten = concertToWritten(concertMidi);
+      if ((playedWritten % 12) === (targetWritten % 12) && Math.abs(cents) <= 24) {
+        state.scaleHoldFrames++;
+        if (state.scaleHoldFrames >= 12) {
+          state.scaleHoldFrames = 0;
+          state.scaleStepIndex++;
+          if (state.scaleStepIndex >= state.scaleNotesMidi.length) {
+            state.scalePracticing = false;
+            document.getElementById('scale-practice-bar').classList.add('hidden');
+            document.getElementById('practice-scale-label').textContent = 'Canlı Çal & Test Et';
+            recordSession(`Gam: ${NOTE_NAMES_TR[state.scaleRoot]} ${SCALES[state.scaleType].name}`, 'intonation', 92, 'Tüm gam dereceleri doğru çalındı.');
+          }
+          renderScaleView();
+        }
+      }
+    }
+
+    function renderProgressionChords() {
+      const prog = PROGRESSIONS[state.progKey];
+      document.getElementById('prog-chords-grid').innerHTML = prog.chords.map((ch, idx) => {
+        const active = state.progPlaying && state.progStep === idx;
+        const writtenGuides = ch.guides.map(m => formatNote(concertToWritten(m), true)).join(' • ');
+        const writtenArp = ch.tones.map(m => formatNote(concertToWritten(m), false)).join('-');
+        return `
+          <div class="p-3 rounded-xl border transition ${active ? 'bg-jakleo-gold/20 border-jakleo-gold shadow-lg' : 'bg-jakleo-bg/75 border-jakleo-border'}">
+            <div class="flex items-center justify-between">
+              <span class="text-sm sm:text-base font-extrabold text-white">${ch.symbol}</span>
+              <span class="text-[10px] text-slate-400">${idx + 1}. Ölçü</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${ch.role}</div>
+            <div class="mt-2 pt-2 border-t border-jakleo-border/70">
+              <div class="text-[10px] uppercase text-jakleo-goldLight font-semibold">Kılavuz (3 &amp; 7)</div>
+              <div class="text-xs font-bold text-white mt-0.5">${writtenGuides}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Arpej: ${writtenArp}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleProgression() {
+      if (state.progPlaying) {
+        clearInterval(state.progTimer);
+        state.progPlaying = false;
+        document.getElementById('prog-play-label').textContent = 'Altyapıyı Çal';
+        renderProgressionChords();
+        return;
+      }
+      ensureAudioContext();
+      const prog = PROGRESSIONS[state.progKey];
+      state.progPlaying = true;
+      state.progStep = 0;
+      document.getElementById('prog-play-label').textContent = 'Durdur';
+      const stepMs = (60 / prog.bpm) * 4 * 1000;
+      const triggerChord = () => {
+        const ch = prog.chords[state.progStep];
+        playChordPad(ch.tones, stepMs / 1000);
+        renderProgressionChords();
+        state.progStep = (state.progStep + 1) % prog.chords.length;
+      };
+      triggerChord();
+      state.progTimer = setInterval(triggerChord, stepMs);
+    }
+
+    function generateEarChallenge() {
+      state.earCurrentIndex = 0;
+      state.earHoldFrames = 0;
+      state.earHintVisible = false;
+      const stageNames = {
+        pitch: 'Aşama 1 • Tek Ses Yakalama',
+        interval: 'Aşama 2 • Aralık Refleksi',
+        echo: 'Aşama 3 • Melodi Tekrarı',
+        motif: 'Aşama 4 • Makam & Şarkı Motifleri'
+      };
+      document.getElementById('ear-stage-badge').textContent = stageNames[state.earStage];
+      const majorPool = [60, 62, 64, 65, 67, 69, 71, 72];
+      if (state.earStage === 'pitch') {
+        state.earTargetNotes = [majorPool[Math.floor(Math.random() * majorPool.length)]];
+        state.earTitle = 'Duyduğun Tek Notayı Çal';
+      } else if (state.earStage === 'interval') {
+        const ivs = [{ name: 'Küçük 3’lü', semi: 3 }, { name: 'Büyük 3’lü', semi: 4 }, { name: 'Tam 4’lü', semi: 5 }, { name: 'Tam 5’li', semi: 7 }];
+        const root = majorPool[Math.floor(Math.random() * 5)];
+        const iv = ivs[Math.floor(Math.random() * ivs.length)];
+        state.earTargetNotes = [root, root + iv.semi];
+        state.earTitle = `Aralığı Yakala (${iv.name})`;
+      } else if (state.earStage === 'echo') {
+        const len = 3 + Math.floor(Math.random() * 2);
+        const seq = [];
+        let idx = Math.floor(Math.random() * 4);
+        for (let i = 0; i < len; i++) {
+          seq.push(majorPool[idx]);
+          idx = Math.max(0, Math.min(majorPool.length - 1, idx + (Math.random() > 0.5 ? 1 : -1)));
+        }
+        state.earTargetNotes = seq;
+        state.earTitle = `${len} Notalık Melodiyi Tekrarla`;
+      } else {
+        const motif = EAR_MOTIFS[Math.floor(Math.random() * EAR_MOTIFS.length)];
+        state.earTargetNotes = [...motif.notes];
+        state.earTitle = `Kulaktan Çıkar: ${motif.name}`;
+      }
+      document.getElementById('ear-challenge-title').textContent = state.earTitle;
+      document.getElementById('ear-status-msg').textContent = 'Cümleyi dinle, ardından çalgınla çal veya alttaki notalardan eşleştir.';
+      renderEarSlots();
+      renderEarAnswerKeys();
+    }
+
+    function playEarChallenge(slow = false) {
+      const gap = slow ? 0.85 : 0.5;
+      const dur = slow ? 0.78 : 0.44;
+      state.earTargetNotes.forEach((m, i) => playWindTone(m, dur, i * gap, 0.25));
+    }
+
+    function renderEarSlots() {
+      document.getElementById('ear-slots').innerHTML = state.earTargetNotes.map((cMidi, idx) => {
+        const wMidi = concertToWritten(cMidi);
+        const solved = idx < state.earCurrentIndex;
+        const active = idx === state.earCurrentIndex;
+        const showLabel = solved || state.earHintVisible;
+        return `
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border flex flex-col items-center justify-center transition ${
+            solved ? 'bg-jakleo-emerald/20 border-jakleo-emerald text-emerald-200' :
+            active ? 'bg-jakleo-gold/20 border-jakleo-gold text-jakleo-goldLight scale-105' :
+            'bg-jakleo-panel border-jakleo-border text-slate-500'
+          }">
+            <span class="text-[10px]">${idx + 1}. Ses</span>
+            <span class="text-sm sm:text-base font-extrabold mt-0.5">${showLabel ? formatNote(wMidi, true) : '?'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderEarAnswerKeys() {
+      const container = document.getElementById('ear-answer-keys');
+      const keys = [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72];
+      container.innerHTML = keys.map(cMidi => {
+        const wMidi = concertToWritten(cMidi);
+        return `<button type="button" data-cmidi="${cMidi}" class="ear-key-btn min-h-[38px] px-2.5 py-1.5 rounded-lg bg-jakleo-panel hover:bg-jakleo-gold/20 border border-jakleo-border hover:border-jakleo-gold/60 text-xs font-semibold text-slate-200 transition">${formatNote(wMidi, true)}</button>`;
+      }).join('');
+      container.querySelectorAll('.ear-key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cMidi = Number(btn.dataset.cmidi);
+          playWindTone(cMidi, 0.45);
+          verifyEarNote(cMidi);
+        });
+      });
+    }
+
+    function processEarTrainingPitch(concertMidi, cents) {
+      if (state.activeTab !== 'ear' || state.earCurrentIndex >= state.earTargetNotes.length) return;
+      const target = state.earTargetNotes[state.earCurrentIndex];
+      if ((concertMidi % 12) === (target % 12) && Math.abs(cents) <= 24) {
+        state.earHoldFrames++;
+        if (state.earHoldFrames >= 10) { state.earHoldFrames = 0; verifyEarNote(target); }
+      }
+    }
+
+    function verifyEarNote(concertMidi) {
+      if (state.earCurrentIndex >= state.earTargetNotes.length) return;
+      const target = state.earTargetNotes[state.earCurrentIndex];
+      if ((concertMidi % 12) === (target % 12)) {
+        state.earCurrentIndex++;
+        renderEarSlots();
+        if (state.earCurrentIndex >= state.earTargetNotes.length) {
+          state.earCorrect++;
+          state.earTotal++;
+          document.getElementById('ear-session-score').textContent = `${state.earCorrect} / ${state.earTotal} Doğru`;
+          document.getElementById('ear-status-msg').innerHTML = `<span class="text-jakleo-emerald font-bold">Tebrikler! Cümleyi kulaktan başarıyla çıkardın.</span>`;
+          recordSession(`Kulaktan: ${state.earTitle}`, 'ear', state.earHintVisible ? 78 : 96, state.earHintVisible ? 'İpucuyla doğru çıkarıldı.' : 'İpucusuz mükemmel işitsel eşleşme!');
+        } else {
+          document.getElementById('ear-status-msg').textContent = `Doğru! Şimdi ${state.earCurrentIndex + 1}. sesi bul...`;
+        }
+      } else {
+        document.getElementById('ear-status-msg').innerHTML = `<span class="text-jakleo-amber">Biraz farklı bir ses! Tekrar dinleyip dene.</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. DRONE, METRONOME, PROGRESS DASHBOARD & BOOTSTRAP
+    // =========================================================================
+    function toggleDrone(midi) {
+      if (state.droneOsc && state.droneMidi === midi) { stopDrone(); return; }
+      stopDrone();
+      const ctx = ensureAudioContext();
+      const osc = ctx.createOscillator(), gain = ctx.createGain(), filter = ctx.createBiquadFilter();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(midiToFreq(midi), ctx.currentTime);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, ctx.currentTime);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.15);
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start();
+      state.droneOsc = osc; state.droneGain = gain; state.droneMidi = midi;
+      document.getElementById('drone-stop-btn').classList.remove('hidden');
+      document.querySelectorAll('.drone-btn').forEach(b => {
+        b.classList.toggle('border-jakleo-gold', Number(b.dataset.drone) === midi);
+        b.classList.toggle('bg-jakleo-gold/20', Number(b.dataset.drone) === midi);
+      });
+    }
+
+    function stopDrone() {
+      if (state.droneOsc) { try { state.droneOsc.stop(); } catch (e) {} state.droneOsc = null; state.droneMidi = null; }
+      document.getElementById('drone-stop-btn').classList.add('hidden');
+      document.querySelectorAll('.drone-btn').forEach(b => b.classList.remove('border-jakleo-gold', 'bg-jakleo-gold/20'));
+    }
+
+    const METER_CONFIG = {
+      '4/4': { beats: 4, accents: [2, 0, 1, 0], sub: 1 },
+      '3/4': { beats: 3, accents: [2, 0, 0], sub: 1 },
+      '2/4': { beats: 2, accents: [2, 0], sub: 1 },
+      '6/8': { beats: 6, accents: [2, 0, 0, 1, 0, 0], sub: 0.5 },
+      '7/8': { beats: 7, accents: [2, 0, 1, 0, 1, 0, 0], sub: 0.5 },
+      '9/8': { beats: 9, accents: [2, 0, 1, 0, 1, 0, 1, 0, 0], sub: 0.5 }
+    };
+
+    function renderBeatDots() {
+      const cfg = METER_CONFIG[state.meter];
+      document.getElementById('beat-dots-container').innerHTML = Array.from({ length: cfg.beats }, (_, i) =>
+        `<div id="beat-dot-${i}" class="beat-dot ${cfg.accents[i] > 0 ? 'w-4 h-4' : 'w-3 h-3'} rounded-full bg-slate-700"></div>`
+      ).join('');
+    }
+
+    function updateBpmUI(val) {
+      state.bpm = Math.max(40, Math.min(220, Number(val)));
+      document.getElementById('bpm-display').textContent = state.bpm;
+      document.getElementById('bpm-slider').value = state.bpm;
+      let label = 'Moderato';
+      if (state.bpm < 60) label = 'Largo';
+      else if (state.bpm < 76) label = 'Adagio';
+      else if (state.bpm < 104) label = 'Andante';
+      else if (state.bpm < 126) label = 'Allegretto';
+      else if (state.bpm < 160) label = 'Allegro';
+      else label = 'Presto';
+      document.getElementById('tempo-name').textContent = label;
+      if (state.metroRunning) { stopMetronome(); startMetronome(); }
+    }
+
+    function startMetronome() {
+      ensureAudioContext();
+      const cfg = METER_CONFIG[state.meter];
+      state.metroRunning = true;
+      state.metroStep = 0;
+      document.getElementById('metro-btn-label').textContent = 'Metronomu Durdur';
+      const intervalMs = (60 / state.bpm) * cfg.sub * 1000;
+      const tick = () => {
+        const step = state.metroStep;
+        playMetronomeClick(cfg.accents[step]);
+        for (let i = 0; i < cfg.beats; i++) {
+          const el = document.getElementById(`beat-dot-${i}`);
+          if (el) {
+            el.classList.remove('active', 'accent-active');
+            if (i === step) el.classList.add(cfg.accents[i] === 2 ? 'accent-active' : 'active');
+          }
+        }
+        state.metroStep = (step + 1) % cfg.beats;
+      };
+      tick();
+      state.metroTimer = setInterval(tick, intervalMs);
+    }
+
+    function stopMetronome() {
+      clearInterval(state.metroTimer);
+      state.metroRunning = false;
+      document.getElementById('metro-btn-label').textContent = 'Metronomu Başlat';
+      document.querySelectorAll('.beat-dot').forEach(el => el.classList.remove('active', 'accent-active'));
+    }
+
+    let progressChart = null;
+    function renderHeaderStats() {
+      document.getElementById('header-level').textContent = Math.floor(state.profile.xp / 150) + 1;
+      document.getElementById('header-xp').textContent = state.profile.xp;
+    }
+
+    function renderProgressDashboard() {
+      const sessions = state.profile.sessions;
+      document.getElementById('kpi-total-sessions').textContent = sessions.length;
+      if (sessions.length > 0) {
+        const avgAll = Math.round(sessions.reduce((a, s) => a + s.score, 0) / sessions.length);
+        const intS = sessions.filter(s => s.category === 'intonation');
+        const earS = sessions.filter(s => s.category === 'ear');
+        document.getElementById('kpi-overall-score').textContent = `${avgAll}/100`;
+        document.getElementById('kpi-intonation-avg').textContent = intS.length ? `${Math.round(intS.reduce((a, s) => a + s.score, 0) / intS.length)}%` : '--';
+        document.getElementById('kpi-ear-avg').textContent = earS.length ? `${Math.round(earS.reduce((a, s) => a + s.score, 0) / earS.length)}%` : '--';
+      } else {
+        document.getElementById('kpi-overall-score').textContent = '--';
+        document.getElementById('kpi-intonation-avg').textContent = '--';
+        document.getElementById('kpi-ear-avg').textContent = '--';
+      }
+
+      const completed = state.profile.completedModules;
+      document.getElementById('curriculum-percent').textContent = `%${Math.round((completed.length / CURRICULUM.length) * 100)}`;
+      const curList = document.getElementById('curriculum-list');
+      curList.innerHTML = CURRICULUM.map(item => {
+        const done = completed.includes(item.id);
+        return `
+          <div class="p-3.5 rounded-xl border ${done ? 'bg-jakleo-emerald/10 border-jakleo-emerald/40' : 'bg-jakleo-bg/75 border-jakleo-border'} flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <button type="button" data-modid="${item.id}" class="mod-toggle-btn mt-0.5 w-6 h-6 rounded-md border flex items-center justify-center shrink-0 transition ${done ? 'bg-jakleo-emerald border-jakleo-emerald text-jakleo-bg font-bold' : 'border-slate-600 hover:border-jakleo-gold'}">${done ? '✓' : ''}</button>
+              <div>
+                <div class="text-[10px] font-semibold uppercase text-jakleo-goldLight">${item.week}</div>
+                <div class="text-xs sm:text-sm font-bold text-white">${item.title}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${item.desc}</div>
+              </div>
+            </div>
+            <button type="button" data-goto="${item.targetTab}" class="mod-goto-btn shrink-0 px-3 py-1.5 rounded-lg bg-jakleo-panel hover:bg-jakleo-gold/20 border border-jakleo-border text-xs font-semibold text-jakleo-goldLight transition">Çalış</button>
+          </div>
+        `;
+      }).join('');
+      curList.querySelectorAll('.mod-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.modid, idx = state.profile.completedModules.indexOf(id);
+          if (idx >= 0) state.profile.completedModules.splice(idx, 1);
+          else { state.profile.completedModules.push(id); state.profile.xp += 25; }
+          saveProfile();
+        });
+      });
+      curList.querySelectorAll('.mod-goto-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
+
+      const histEl = document.getElementById('session-history-list');
+      histEl.innerHTML = sessions.length === 0
+        ? `<div class="text-xs text-slate-400 text-center py-8 bg-jakleo-bg/50 rounded-xl border border-dashed border-jakleo-border">Henüz kayıtlı çalışma yok. Egzersiz tamamladıkça skorların burada otomatik birikir.</div>`
+        : sessions.map(s => `
+            <div class="p-3 rounded-xl bg-jakleo-bg/75 border border-jakleo-border flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-white">${s.module}</div>
+                <div class="text-[11px] text-slate-400">${s.instrument} • ${s.date} — ${s.note}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg font-mono text-xs font-bold ${s.score >= 85 ? 'bg-jakleo-emerald/20 text-emerald-300' : 'bg-jakleo-gold/20 text-jakleo-goldLight'}">${s.score}/100</span>
+            </div>
+          `).join('');
+
+      const chartCanvas = document.getElementById('progress-chart');
+      const reversed = [...sessions].reverse().slice(-10);
+      const labels = reversed.length ? reversed.map((s, i) => `#${i + 1}`) : ['Başlangıç'];
+      const scores = reversed.length ? reversed.map(s => s.score) : [0];
+      if (progressChart) {
+        progressChart.data.labels = labels;
+        progressChart.data.datasets[0].data = scores;
+        progressChart.update();
+      } else if (typeof Chart !== 'undefined') {
+        progressChart = new Chart(chartCanvas, {
+          type: 'line',
+          data: { labels, datasets: [{ label: 'Skor', data: scores, borderColor: '#D4AF37', backgroundColor: 'rgba(212, 175, 55, 0.16)', borderWidth: 2.5, tension: 0.35, fill: true, pointBackgroundColor: '#F0D27A', pointRadius: 4 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94A3B8', font: { size: 11 } } }, x: { grid: { display: false }, ticks: { color: '#94A3B8', font: { size: 11 } } } }, plugins: { legend: { display: false } } }
+        });
+      }
+    }
+
+    function renderGuidedMission() {
+      const m = GUIDED_MISSIONS[state.guidedIndex % GUIDED_MISSIONS.length];
+      document.getElementById('guided-step-badge').textContent = `Adım ${m.step} / ${GUIDED_MISSIONS.length}`;
+      document.getElementById('guided-mission-text').textContent = m.text;
+      document.getElementById('guided-action-label').textContent = m.label;
+    }
+
+    function advanceGuidedMission() {
+      state.guidedIndex = (state.guidedIndex + 1) % GUIDED_MISSIONS.length;
+      renderGuidedMission();
+    }
+
+    function toggleSimPanel(forceOpen = null) {
+      const panel = document.getElementById('sim-panel');
+      const open = forceOpen !== null ? forceOpen : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !open);
+      state.simActive = open;
+      if (!open) state.simNoteMidi = null;
+    }
+
+    function renderSimNotes() {
+      const container = document.getElementById('sim-notes');
+      const notes = [60, 62, 64, 65, 67, 69, 71, 72];
+      container.innerHTML = notes.map(cMidi => {
+        const wMidi = concertToWritten(cMidi);
+        return `<button type="button" data-cmidi="${cMidi}" class="sim-note-btn min-h-[36px] px-2.5 py-1 rounded bg-jakleo-panel hover:bg-jakleo-sky/25 border border-jakleo-border text-xs font-semibold text-slate-200 transition">${formatNote(wMidi, true)}</button>`;
+      }).join('');
+      container.querySelectorAll('.sim-note-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = Number(btn.dataset.cmidi);
+          state.simNoteMidi = m;
+          playWindTone(m, 0.85, 0, 0.16);
+        });
+      });
+    }
+
+    function applyInstrumentChange() {
+      const inst = INSTRUMENTS[state.instrument];
+      document.getElementById('coach-instrument-desc').textContent = inst.desc;
+      document.getElementById('tuner-transposition-info').textContent = `Transpoze: ${inst.name}`;
+      document.getElementById('teacher-tips-list').innerHTML = inst.tips.map(t => `
+        <div class="flex items-start gap-2 text-xs text-slate-300 bg-jakleo-panel/75 rounded-lg px-3 py-2 border border-jakleo-border/60">
+          <span class="text-jakleo-gold mt-0.5">•</span><span>${t}</span>
+        </div>
+      `).join('');
+      renderMakamView();
+      renderScaleView();
+      renderProgressionChords();
+      renderEarSlots();
+      renderEarAnswerKeys();
+      renderSimNotes();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      if (tabId === 'progress') renderProgressDashboard();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      initMakamModule();
+      initScaleSelectors();
+      renderGuidedMission();
+      applyInstrumentChange();
+      generateEarChallenge();
+      renderBeatDots();
+      renderHeaderStats();
+      renderProgressDashboard();
+      startAudioLoop();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('instrument-select').addEventListener('change', e => {
+        state.instrument = e.target.value;
+        applyInstrumentChange();
+        showToast(`${INSTRUMENTS[state.instrument].name} profiline geçildi.`, 'info');
+      });
+
+      document.getElementById('mic-toggle-btn').addEventListener('click', toggleMicrophone);
+      document.getElementById('noise-gate-slider').addEventListener('input', e => {
+        state.noiseGateDb = Number(e.target.value);
+        document.getElementById('gate-db-label').textContent = `${state.noiseGateDb} dB`;
+      });
+      document.getElementById('sim-toggle-btn').addEventListener('click', () => toggleSimPanel());
+      document.getElementById('sim-profile').addEventListener('change', e => { state.simProfile = e.target.value; });
+      document.getElementById('sim-stop-btn').addEventListener('click', () => { state.simNoteMidi = null; });
+
+      document.getElementById('guided-action-btn').addEventListener('click', () => GUIDED_MISSIONS[state.guidedIndex % GUIDED_MISSIONS.length].action());
+      document.getElementById('guided-next-btn').addEventListener('click', advanceGuidedMission);
+
+      document.getElementById('mic-helper-close').addEventListener('click', () => document.getElementById('mic-helper-banner').classList.add('hidden'));
+      document.getElementById('retry-mic-btn').addEventListener('click', toggleMicrophone);
+      document.getElementById('mobile-audio-capture').addEventListener('change', e => { if (e.target.files && e.target.files[0]) analyzeRecordedAudioFile(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('coach-audio-upload').addEventListener('change', e => { if (e.target.files && e.target.files[0]) analyzeRecordedAudioFile(e.target.files[0]); e.target.value = ''; });
+      document.getElementById('download-app-btn').addEventListener('click', () => {
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'index.html'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('İndirildi! Telefonunuzun Chrome tarayıcısında açarak canlı mikrofonu tam kullanabilirsiniz.', 'success');
+      });
+
+      // Koma interval sound demos
+      document.querySelectorAll('.koma-demo-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const koma = Number(btn.dataset.koma);
+          const baseFreq = midiToFreq(62); // Re (D4)
+          playFreqTone(baseFreq, 0.5, 0, 0.24);
+          playFreqTone(baseFreq * Math.pow(2, koma / 53), 0.75, 0.52, 0.24);
+        });
+      });
+
+      // Makam controls
+      document.getElementById('makam-transpose-select').addEventListener('change', e => {
+        state.makamTargetRoot = Number(e.target.value);
+        state.makamPracticing = false;
+        document.getElementById('makam-practice-bar').classList.add('hidden');
+        document.getElementById('practice-makam-label').textContent = 'Diziyi Çal & Test Et';
+        renderMakamView();
+      });
+      document.getElementById('makam-reset-home-btn').addEventListener('click', () => {
+        state.makamTargetRoot = TURKISH_MAKAMS[state.makamKey].homeRoot;
+        renderMakamView();
+      });
+      document.getElementById('makam-sol-preset-btn').addEventListener('click', () => {
+        state.makamTargetRoot = 7; renderMakamView();
+      });
+      document.getElementById('makam-re-preset-btn').addEventListener('click', () => {
+        state.makamTargetRoot = 2; renderMakamView();
+      });
+      document.getElementById('play-makam-btn').addEventListener('click', () => {
+        state.makamFreqs.forEach((f, i) => playFreqTone(f, 0.48, i * 0.5, 0.24));
+      });
+      document.getElementById('practice-makam-btn').addEventListener('click', () => {
+        state.makamPracticing = !state.makamPracticing;
+        state.makamStepIndex = 0;
+        state.makamHoldFrames = 0;
+        document.getElementById('makam-practice-bar').classList.toggle('hidden', !state.makamPracticing);
+        document.getElementById('practice-makam-label').textContent = state.makamPracticing ? 'Egzersizi Durdur' : 'Diziyi Çal & Test Et';
+        renderMakamView();
+      });
+      document.getElementById('play-makam-example-btn').addEventListener('click', () => playMakamExample(false));
+      document.getElementById('play-makam-example-slow-btn').addEventListener('click', () => playMakamExample(true));
+
+      // Long tone
+      document.getElementById('longtone-ref-btn').addEventListener('click', () => {
+        const wMidi = Number(document.getElementById('longtone-target').value);
+        playWindTone(wMidi - INSTRUMENTS[state.instrument].transpose, 1.4);
+      });
+      document.getElementById('longtone-start-btn').addEventListener('click', () => {
+        state.longToneRunning = true; state.longToneProgress = 0; state.longToneScores = [];
+        document.getElementById('longtone-progress').style.width = '0%';
+        document.getElementById('longtone-timer').textContent = '0.0 / 6.0 sn';
+        document.getElementById('longtone-status').textContent = 'Seçili notayı 6 saniye boyunca temiz üfle...';
+      });
+
+      // Scales & Harmony
+      document.getElementById('scale-root').addEventListener('change', e => { state.scaleRoot = Number(e.target.value); state.scalePracticing = false; document.getElementById('scale-practice-bar').classList.add('hidden'); renderScaleView(); });
+      document.getElementById('scale-type').addEventListener('change', e => { state.scaleType = e.target.value; state.scalePracticing = false; document.getElementById('scale-practice-bar').classList.add('hidden'); renderScaleView(); });
+      document.getElementById('play-scale-btn').addEventListener('click', () => state.scaleNotesMidi.forEach((wMidi, i) => playWindTone(wMidi - INSTRUMENTS[state.instrument].transpose, 0.42, i * 0.46, 0.22)));
+      document.getElementById('practice-scale-btn').addEventListener('click', () => {
+        state.scalePracticing = !state.scalePracticing; state.scaleStepIndex = 0; state.scaleHoldFrames = 0;
+        document.getElementById('scale-practice-bar').classList.toggle('hidden', !state.scalePracticing);
+        document.getElementById('practice-scale-label').textContent = state.scalePracticing ? 'Egzersizi Durdur' : 'Canlı Çal & Test Et';
+        renderScaleView();
+      });
+
+      const harmonyTips = {
+        guide: '<strong class="text-jakleo-goldLight">Kılavuz Ses Görevi:</strong> Altyapıyı başlat ve her akorda sadece altın renkli <strong>3. ve 7. kılavuz sesleri</strong> uzun ses olarak çal.',
+        arpeggio: '<strong class="text-jakleo-goldLight">Arpej Görevi:</strong> Her ölçüde yazan 4 notalık arpeji (1-3-5-7) sırayla üfle; ölçü değişirken en yakın akor sesine bağla.',
+        approach: '<strong class="text-jakleo-goldLight">Yaklaşma Görevi:</strong> Yeni akor başlamadan bir vuruş önce hedef akorun 3. derecesine yarım ses alttan kayarak gir.'
+      };
+      document.querySelectorAll('.hlesson-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.hlesson-btn').forEach(b => b.className = 'hlesson-btn w-full text-left p-3.5 rounded-xl bg-jakleo-bg/70 hover:bg-jakleo-panel border border-jakleo-border transition');
+          btn.className = 'hlesson-btn w-full text-left p-3.5 rounded-xl bg-jakleo-gold/10 border border-jakleo-gold/50 transition';
+          document.getElementById('harmony-active-tip').innerHTML = harmonyTips[btn.dataset.hlesson];
+        });
+      });
+      document.getElementById('prog-select').addEventListener('change', e => { state.progKey = e.target.value; if (state.progPlaying) { toggleProgression(); toggleProgression(); } else renderProgressionChords(); });
+      document.getElementById('prog-play-btn').addEventListener('click', toggleProgression);
+
+      // Ear training
+      document.querySelectorAll('.ear-stage-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.earStage = btn.dataset.stage;
+          document.querySelectorAll('.ear-stage-btn').forEach(b => b.className = 'ear-stage-btn w-full text-left p-3.5 rounded-xl bg-jakleo-bg/70 border border-jakleo-border hover:border-jakleo-gold/40 transition');
+          btn.className = 'ear-stage-btn w-full text-left p-3.5 rounded-xl bg-jakleo-gold/15 border border-jakleo-gold/50 transition';
+          generateEarChallenge();
+        });
+      });
+      document.getElementById('ear-play-btn').addEventListener('click', () => playEarChallenge(false));
+      document.getElementById('ear-slow-btn').addEventListener('click', () => playEarChallenge(true));
+      document.getElementById('ear-next-btn').addEventListener('click', () => { generateEarChallenge(); playEarChallenge(false); });
+      document.getElementById('ear-hint-btn').addEventListener('click', () => { state.earHintVisible = true; renderEarSlots(); });
+
+      // Tuner & Metronome
+      document.querySelectorAll('.a4-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.a4 = Number(btn.dataset.a4);
+          document.querySelectorAll('.a4-btn').forEach(b => b.className = Number(b.dataset.a4) === state.a4 ? 'a4-btn px-2.5 py-1 rounded bg-jakleo-gold/20 text-jakleo-goldLight font-semibold' : 'a4-btn px-2.5 py-1 rounded text-slate-400 hover:text-white');
+        });
+      });
+      document.querySelectorAll('.drone-btn').forEach(btn => btn.addEventListener('click', () => toggleDrone(Number(btn.dataset.drone))));
+      document.getElementById('drone-stop-btn').addEventListener('click', stopDrone);
+      document.getElementById('bpm-slider').addEventListener('input', e => updateBpmUI(e.target.value));
+      document.getElementById('bpm-minus').addEventListener('click', () => updateBpmUI(state.bpm - 2));
+      document.getElementById('bpm-plus').addEventListener('click', () => updateBpmUI(state.bpm + 2));
+      document.getElementById('metro-toggle-btn').addEventListener('click', () => { if (state.metroRunning) stopMetronome(); else startMetronome(); });
+      document.getElementById('tap-tempo-btn').addEventListener('click', () => {
+        const now = performance.now();
+        state.tapTimes = state.tapTimes.filter(t => now - t < 2500);
+        state.tapTimes.push(now);
+        if (state.tapTimes.length >= 2) {
+          let diffs = 0;
+          for (let i = 1; i < state.tapTimes.length; i++) diffs += state.tapTimes[i] - state.tapTimes[i - 1];
+          updateBpmUI(Math.round(60000 / (diffs / (state.tapTimes.length - 1))));
+        }
+      });
+      document.querySelectorAll('.meter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.meter = btn.dataset.meter;
+          document.querySelectorAll('.meter-btn').forEach(b => b.className = b.dataset.meter === state.meter ? 'meter-btn px-3 py-1.5 rounded-lg bg-jakleo-gold/20 border border-jakleo-gold/60 text-xs font-semibold text-jakleo-goldLight' : 'meter-btn px-3 py-1.5 rounded-lg bg-jakleo-panel border border-jakleo-border text-xs text-slate-300');
+          renderBeatDots();
+          if (state.metroRunning) { stopMetronome(); startMetronome(); }
+        });
+      });
+
+      // Progress export & reset
+      document.getElementById('export-progress-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.profile, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'jakleo_gelisim_raporu.json'; a.click();
+        URL.revokeObjectURL(url);
+        showToast('Gelişim raporun JSON olarak indirildi.', 'success');
+      });
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        openConfirmModal('Gelişim Verilerini Sıfırla', 'Tüm çalışma skorların ve XP puanın kalıcı olarak silinecek. Devam etmek istiyor musun?', () => {
+          state.profile = { xp: 0, completedModules: [], sessions: [] };
+          saveProfile();
+          showToast('Gelişim verileri sıfırlandı.', 'info');
+        });
+      });
+      document.getElementById('modal-cancel-btn').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm-btn').addEventListener('click', () => { if (modalConfirmCallback) modalConfirmCallback(); closeConfirmModal(); });
+    });
+  </script>
+</body>
+</html>
