@@ -261,6 +261,36 @@
     </div>
   </header>
 
+  <!-- Global Aktif Ses / Altyapı Göstergesi (Hangi sekmede olursa olsun görünür) -->
+  <div id="active-audio-banner" class="hidden sticky top-[96px] sm:top-[104px] z-30 border-b border-jakleo-gold/30 bg-jakleo-surface/95 px-3 sm:px-6 py-2">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-jakleo-emerald animate-pulse shrink-0"></span>
+        <span id="active-audio-label" class="text-slate-200 font-semibold truncate">Çalıyor...</span>
+      </div>
+      <button id="active-audio-stop-btn" type="button" class="px-3 py-1 rounded-lg bg-jakleo-rose/20 hover:bg-jakleo-rose/30 border border-jakleo-rose/40 text-rose-200 font-bold text-[11px] whitespace-nowrap shrink-0 transition">Tüm Sesleri Durdur</button>
+    </div>
+  </div>
+
+  <!-- Sayfa Değişiminde Aktif Ses / Mikrofon Onay Penceresi -->
+  <div id="tab-switch-audio-modal" class="hidden fixed inset-0 z-[70] bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-jakleo-surface border border-jakleo-gold/35 rounded-xl p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-lg bg-jakleo-gold/15 border border-jakleo-gold/30 flex items-center justify-center shrink-0">
+          <i data-lucide="volume-2" class="w-5 h-5 text-jakleo-gold"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-white">Aktif Ses / Mikrofon Açık</h3>
+          <p id="tab-switch-modal-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">Şu an altyapı çalıyor. Yeni sayfada da devam etsin mi?</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <button id="tab-switch-keep-btn" type="button" class="min-h-[42px] px-4 py-2 rounded-lg bg-jakleo-gold text-jakleo-bg font-bold text-xs transition">Evet, Devam Etsin</button>
+        <button id="tab-switch-stop-btn" type="button" class="min-h-[42px] px-4 py-2 rounded-lg bg-jakleo-panel hover:bg-jakleo-rose/20 border border-white/15 hover:border-jakleo-rose/50 text-slate-200 font-semibold text-xs transition">Hayır, Kapat &amp; Geç</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Düzenli Stüdyo Menü Çekmecesi -->
   <div id="studio-menu-backdrop" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"></div>
   <aside id="studio-menu-drawer" class="hidden fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[86vw] bg-jakleo-surface border-r border-jakleo-gold/25 shadow-2xl flex flex-col">
@@ -737,18 +767,16 @@
             </label>
           </div>
           <!-- Sayfaya Özel Referans & Eşlik Ses Seviyesi -->
-          <div class="bg-jakleo-bg/70 border border-white/10 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-[11px]">
-            <label class="flex items-center gap-2 flex-1 min-w-[155px]">
-              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-jakleo-gold flex-shrink-0"></i>
-              <span class="text-slate-300 whitespace-nowrap">Referans Ses:</span>
-              <input type="range" min="0" max="100" value="85" class="ref-vol-slider flex-1 max-w-[110px] cursor-pointer" />
-              <span class="ref-vol-val font-mono text-jakleo-goldLight w-8 text-right">85%</span>
+          <div class="bg-jakleo-bg/70 border border-white/10 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-300 whitespace-nowrap"><i data-lucide="volume-2" class="w-3.5 h-3.5 text-jakleo-gold shrink-0"></i>Referans Ses</span>
+              <input type="range" min="0" max="100" value="85" class="ref-vol-slider w-full min-w-0 cursor-pointer" />
+              <span class="ref-vol-val font-mono text-jakleo-goldLight w-9 text-right shrink-0">85%</span>
             </label>
-            <label class="flex items-center gap-2 flex-1 min-w-[155px]">
-              <i data-lucide="music-2" class="w-3.5 h-3.5 text-jakleo-emerald flex-shrink-0"></i>
-              <span class="text-slate-300 whitespace-nowrap">Eşlik Sesi:</span>
-              <input type="range" min="0" max="100" value="80" class="back-vol-slider flex-1 max-w-[110px] cursor-pointer" />
-              <span class="back-vol-val font-mono text-emerald-300 w-8 text-right">80%</span>
+            <label class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-300 whitespace-nowrap"><i data-lucide="music-2" class="w-3.5 h-3.5 text-jakleo-emerald shrink-0"></i>Eşlik Sesi</span>
+              <input type="range" min="0" max="100" value="80" class="back-vol-slider w-full min-w-0 cursor-pointer" />
+              <span class="back-vol-val font-mono text-emerald-300 w-9 text-right shrink-0">80%</span>
             </label>
           </div>
           <div id="makam-prog-chords" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
@@ -877,18 +905,16 @@
           </div>
 
           <!-- Sayfaya Özel Referans & Eşlik Ses Seviyesi -->
-          <div class="bg-jakleo-bg/70 border border-white/10 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-3 text-[11px]">
-            <label class="flex items-center gap-2 flex-1 min-w-[155px]">
-              <i data-lucide="volume-2" class="w-3.5 h-3.5 text-jakleo-gold flex-shrink-0"></i>
-              <span class="text-slate-300 whitespace-nowrap">Referans Ses:</span>
-              <input type="range" min="0" max="100" value="85" class="ref-vol-slider flex-1 max-w-[110px] cursor-pointer" />
-              <span class="ref-vol-val font-mono text-jakleo-goldLight w-8 text-right">85%</span>
+          <div class="bg-jakleo-bg/70 border border-white/10 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-300 whitespace-nowrap"><i data-lucide="volume-2" class="w-3.5 h-3.5 text-jakleo-gold shrink-0"></i>Referans Ses</span>
+              <input type="range" min="0" max="100" value="85" class="ref-vol-slider w-full min-w-0 cursor-pointer" />
+              <span class="ref-vol-val font-mono text-jakleo-goldLight w-9 text-right shrink-0">85%</span>
             </label>
-            <label class="flex items-center gap-2 flex-1 min-w-[155px]">
-              <i data-lucide="music-2" class="w-3.5 h-3.5 text-jakleo-emerald flex-shrink-0"></i>
-              <span class="text-slate-300 whitespace-nowrap">Eşlik Sesi:</span>
-              <input type="range" min="0" max="100" value="80" class="back-vol-slider flex-1 max-w-[110px] cursor-pointer" />
-              <span class="back-vol-val font-mono text-emerald-300 w-8 text-right">80%</span>
+            <label class="grid grid-cols-[auto_1fr_auto] items-center gap-2.5 min-w-0">
+              <span class="flex items-center gap-1.5 text-slate-300 whitespace-nowrap"><i data-lucide="music-2" class="w-3.5 h-3.5 text-jakleo-emerald shrink-0"></i>Eşlik Sesi</span>
+              <input type="range" min="0" max="100" value="80" class="back-vol-slider w-full min-w-0 cursor-pointer" />
+              <span class="back-vol-val font-mono text-emerald-300 w-9 text-right shrink-0">80%</span>
             </label>
           </div>
           <!-- Backing Track Tempo Control -->
@@ -1201,11 +1227,10 @@
             </div>
 
                     <!-- Sayfaya Özel Referans Ses Seviyesi -->
-        <div class="bg-jakleo-bg/70 border border-white/10 rounded-xl px-3 py-2 flex items-center gap-2.5 text-[11px]">
-          <i data-lucide="volume-2" class="w-3.5 h-3.5 text-jakleo-gold flex-shrink-0"></i>
-          <span class="text-slate-300 whitespace-nowrap">Referans Ses Seviyesi:</span>
-          <input type="range" min="0" max="100" value="85" class="ref-vol-slider flex-1 max-w-[160px] cursor-pointer" />
-          <span class="ref-vol-val font-mono text-jakleo-goldLight w-8 text-right">85%</span>
+        <div class="bg-jakleo-bg/70 border border-white/10 rounded-xl p-3 grid grid-cols-[auto_1fr_auto] items-center gap-2.5 text-xs min-w-0">
+          <span class="flex items-center gap-1.5 text-slate-300 whitespace-nowrap"><i data-lucide="volume-2" class="w-3.5 h-3.5 text-jakleo-gold shrink-0"></i>Referans Ses</span>
+          <input type="range" min="0" max="100" value="85" class="ref-vol-slider w-full min-w-0 cursor-pointer" />
+          <span class="ref-vol-val font-mono text-jakleo-goldLight w-9 text-right shrink-0">85%</span>
         </div>
             <div class="bg-jakleo-bg/80 border border-white/10 rounded-2xl p-4 space-y-2">
               <div class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Parmak &amp; Tuş Basışı</div>
@@ -1780,6 +1805,31 @@
     let masterBus = null;
     let refGainBus = null;
     let backingGainBus = null;
+    let backingVoiceBus = null;
+    let makamBackGen = 0;
+    let progBackGen = 0;
+    function getBackingVoiceBus() {
+      if (!audioCtx) return masterBus;
+      if (!backingVoiceBus) {
+        backingVoiceBus = audioCtx.createGain();
+        backingVoiceBus.gain.value = 1.0;
+        backingVoiceBus.connect(backingGainBus || masterBus);
+      }
+      return backingVoiceBus;
+    }
+    function cutActiveBackingAudio() {
+      if (backingVoiceBus && audioCtx) {
+        const oldBus = backingVoiceBus;
+        backingVoiceBus = null;
+        try {
+          const t = audioCtx.currentTime;
+          oldBus.gain.cancelScheduledValues(t);
+          oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), t);
+          oldBus.gain.linearRampToValueAtTime(0.0001, t + 0.03);
+          setTimeout(() => { try { oldBus.disconnect(); } catch (e) {} }, 70);
+        } catch (e) {}
+      }
+    }
     let reverbNode = null;
     let noiseBuffer = null;
     let periodicWaves = {};
@@ -2005,7 +2055,7 @@
       g.gain.linearRampToValueAtTime(0.24 * vel, start + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, start + dur + 0.12);
 
-      src.connect(bodyEq); bodyEq.connect(lp); lp.connect(g); g.connect(backingGainBus || masterBus);
+      src.connect(bodyEq); bodyEq.connect(lp); lp.connect(g); g.connect(getBackingVoiceBus());
       src.start(start); src.stop(start + dur + 0.14);
     }
 
@@ -2020,7 +2070,7 @@
         g.gain.setValueAtTime(0.0001, start);
         g.gain.linearRampToValueAtTime(0.18 * vel, start + 0.006);
         g.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
-        osc.connect(g); g.connect(backingGainBus || masterBus);
+        osc.connect(g); g.connect(getBackingVoiceBus());
         osc.start(start); osc.stop(start + 0.18);
       } else if (noiseBuffer) {
         // Soft brushed hand percussion "tek"
@@ -2030,14 +2080,14 @@
         g.gain.setValueAtTime(0.0001, start);
         g.gain.linearRampToValueAtTime(0.045 * vel, start + 0.004);
         g.gain.exponentialRampToValueAtTime(0.0001, start + 0.045);
-        n.connect(bp); bp.connect(g); g.connect(backingGainBus || masterBus);
+        n.connect(bp); bp.connect(g); g.connect(getBackingVoiceBus());
         n.start(start); n.stop(start + 0.055);
       }
     }
 
     // Warm Acoustic Studio Drum Kit (Kick, Snare/Rim, Brushed Hi-Hat)
     function playDrumHit(ctx, start, type, vel = 0.8) {
-      const bus = backingGainBus || masterBus;
+      const bus = getBackingVoiceBus();
       if (type === 'kick') {
         const osc = ctx.createOscillator();
         const lp = ctx.createBiquadFilter();
@@ -2122,7 +2172,7 @@
     }
 
     function playSingleBackingVoice(ctx, freq, start, dur, inst, vel = 1.0) {
-      const bus = backingGainBus || masterBus;
+      const bus = getBackingVoiceBus();
       if (inst === 'guitar') {
         playKarplusPluck(ctx, freq, start, dur, 0.32, vel * 0.92);
         return;
@@ -2167,7 +2217,7 @@
     }
 
     function playBassPulse(ctx, midi, start, dur, vel = 1.0) {
-      const bus = backingGainBus || masterBus;
+      const bus = getBackingVoiceBus();
       const bOsc = ctx.createOscillator();
       const bOsc2 = ctx.createOscillator();
       const bFilt = ctx.createBiquadFilter();
@@ -3073,37 +3123,54 @@
       });
     }
 
-    function toggleProgression() {
+    function stopProgression() {
+      progBackGen++;
+      clearTimeout(state.progTimer);
+      state.progTimer = null;
       if (state.progPlaying) {
-        clearInterval(state.progTimer);
         state.progPlaying = false;
-        document.getElementById('prog-play-label').textContent = 'Altyapıyı Çal';
-        renderProgressionChords();
-        return;
+        cutActiveBackingAudio();
       }
+      const lbl = document.getElementById('prog-play-label');
+      if (lbl) lbl.textContent = 'Altyapıyı Çal';
+      renderProgressionChords();
+      updateActiveAudioBanner();
+    }
+
+    function toggleProgression() {
+      if (state.progPlaying) { stopProgression(); return; }
+      if (typeof makamProgRunning !== 'undefined' && makamProgRunning) stopMakamBacking();
       ensureAudioContext();
+      cutActiveBackingAudio();
       state.activeProgChords = buildDynamicProgression(Number(state.scaleRoot), state.scaleType, state.progKey);
       state.progPlaying = true;
       state.progStep = 0;
-      document.getElementById('prog-play-label').textContent = 'Durdur';
-      if (typeof makamProgRunning !== 'undefined' && makamProgRunning) stopMakamBacking();
+      const myGen = ++progBackGen;
+      const lbl = document.getElementById('prog-play-label');
+      if (lbl) lbl.textContent = 'Durdur';
+      updateActiveAudioBanner();
+
       const getScaleOpts = () => ({
         inst: (document.getElementById('scale-back-inst') || {}).value || 'rhodes',
         style: (document.getElementById('scale-back-style') || {}).value || 'rhythm',
         meter: (document.getElementById('scale-back-meter') || {}).value || '4/4',
         drums: (document.getElementById('scale-back-drums') || { checked: true }).checked
       });
-      const mCfg = BACKING_METERS[getScaleOpts().meter] || BACKING_METERS['4/4'];
-      const stepMs = (60 / state.progBpm) * mCfg.sub * mCfg.beats * 1000;
-      const run = () => {
+
+      const scheduleNextBar = () => {
+        if (!state.progPlaying || myGen !== progBackGen) return;
         const chords = state.activeProgChords;
         if (!chords.length) return;
-        playRichBackingBar(chords[state.progStep % chords.length].tones, state.progBpm, getScaleOpts());
+        const opts = getScaleOpts();
+        const bpm = state.progBpm || 84;
+        const mCfg = BACKING_METERS[opts.meter] || BACKING_METERS['4/4'];
+        const barMs = (60 / bpm) * mCfg.sub * mCfg.beats * 1000;
+        playRichBackingBar(chords[state.progStep % chords.length].tones, bpm, opts);
         renderProgressionChords();
         state.progStep = (state.progStep + 1) % chords.length;
+        state.progTimer = setTimeout(scheduleNextBar, barMs);
       };
-      run();
-      state.progTimer = setInterval(run, stepMs);
+      scheduleNextBar();
     }
 
     function generateEarChallenge() {
@@ -3227,7 +3294,7 @@
     function startMetronome() {
       ensureAudioContext();
       const cfg = METER_CONFIG[state.meter];
-      state.metroRunning = true; state.metroStep = 0;
+      state.metroRunning = true; state.metroStep = 0; updateActiveAudioBanner();
       document.getElementById('metro-btn-label').textContent = 'Metronomu Durdur';
       const tick = () => {
         state.lastBeatTime = performance.now();
@@ -3245,7 +3312,7 @@
     }
 
     function stopMetronome() {
-      clearInterval(state.metroTimer); state.metroRunning = false;
+      clearInterval(state.metroTimer); state.metroRunning = false; updateActiveAudioBanner();
       document.getElementById('metro-btn-label').textContent = 'Metronomu Başlat';
       document.querySelectorAll('.beat-dot').forEach(el => el.classList.remove('active', 'accent-active'));
     }
@@ -3354,7 +3421,45 @@
       document.getElementById('studio-menu-backdrop').classList.add('hidden');
     }
 
-    function switchTab(tabId) {
+    let pendingTabTarget = null;
+
+    function getActiveAudioLabels(includeMic = true) {
+      const active = [];
+      if (typeof makamProgRunning !== 'undefined' && makamProgRunning) {
+        const mName = (TURKISH_MAKAMS[state.makamKey] || {}).name || 'Makam';
+        active.push(`Makam Altyapısı (${mName})`);
+      }
+      if (state.progPlaying) active.push('Tonal Altyapı');
+      if (state.metroRunning) active.push('Metronom');
+      if (state.droneNodes) active.push('Dem (Drone) Sesi');
+      if (includeMic && state.micActive) active.push('Mikrofon');
+      return active;
+    }
+
+    function updateActiveAudioBanner() {
+      const banner = document.getElementById('active-audio-banner');
+      const lbl = document.getElementById('active-audio-label');
+      if (!banner || !lbl) return;
+      const activeSounds = getActiveAudioLabels(false);
+      if (activeSounds.length > 0) {
+        lbl.textContent = `Çalıyor: ${activeSounds.join(' • ')}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function stopAllActiveAudio(includeMic = false) {
+      if (typeof makamProgRunning !== 'undefined' && makamProgRunning) stopMakamBacking();
+      if (state.progPlaying) stopProgression();
+      if (state.metroRunning) stopMetronome();
+      if (state.droneNodes) stopDrone();
+      cutActiveBackingAudio();
+      if (includeMic && state.micActive) toggleMicrophone();
+      updateActiveAudioBanner();
+    }
+
+    function applyTabSwitch(tabId) {
       state.activeTab = tabId;
       document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
       const t = document.getElementById(`tab-${tabId}`); if (t) t.classList.remove('hidden');
@@ -3365,9 +3470,26 @@
       if (titleEl) titleEl.textContent = meta[0];
       if (subEl) subEl.textContent = meta[1];
       closeStudioMenu();
+      updateActiveAudioBanner();
       if (tabId === 'progress') { renderProgressDashboard(); renderWeakNotesView(); }
       if (tabId === 'fingering') renderFingeringView();
       if (tabId === 'staff') renderStaffView();
+    }
+
+    function switchTab(tabId, skipPrompt = false) {
+      if (!tabId) return;
+      if (tabId === state.activeTab) { closeStudioMenu(); return; }
+      const active = getActiveAudioLabels(true);
+      if (!skipPrompt && active.length > 0) {
+        pendingTabTarget = tabId;
+        closeStudioMenu();
+        const desc = document.getElementById('tab-switch-modal-desc');
+        if (desc) desc.textContent = `Şu an ${active.join(', ')} açık. Yeni sayfaya geçerken açık kalmaya devam etsin mi?`;
+        const modal = document.getElementById('tab-switch-audio-modal');
+        if (modal) modal.classList.remove('hidden');
+        return;
+      }
+      applyTabSwitch(tabId);
     }
 
 
@@ -3442,42 +3564,55 @@
     }
 
     function stopMakamBacking() {
-      clearInterval(makamProgTimer);
-      makamProgRunning = false;
+      makamBackGen++;
+      clearTimeout(makamProgTimer);
+      makamProgTimer = null;
+      if (makamProgRunning) {
+        makamProgRunning = false;
+        cutActiveBackingAudio();
+      }
       const lbl = document.getElementById('makam-prog-label');
       if (lbl) lbl.textContent = 'Makam Eşliğini Başlat';
       document.querySelectorAll('.mchord-card').forEach(el => el.classList.remove('ring-2', 'ring-jakleo-gold'));
+      updateActiveAudioBanner();
     }
 
     function toggleMakamBacking() {
       if (makamProgRunning) { stopMakamBacking(); return; }
-      if (state.progRunning) toggleProgression();
+      if (state.progPlaying) stopProgression();
       ensureAudioContext();
+      cutActiveBackingAudio();
       makamProgRunning = true;
       makamProgStep = 0;
+      const myGen = ++makamBackGen;
       const lbl = document.getElementById('makam-prog-label');
       if (lbl) lbl.textContent = 'Eşliği Durdur';
-      const bpm = Number(document.getElementById('makam-prog-bpm').value) || 84;
+      updateActiveAudioBanner();
+
       const getMakamOpts = () => ({
         inst: (document.getElementById('makam-back-inst') || {}).value || 'kanun',
         style: (document.getElementById('makam-back-style') || {}).value || 'arpeggio',
         meter: (document.getElementById('makam-back-meter') || {}).value || '4/4',
         drums: (document.getElementById('makam-back-drums') || { checked: true }).checked
       });
-      const mCfg = BACKING_METERS[getMakamOpts().meter] || BACKING_METERS['4/4'];
-      const barMs = (60 / bpm) * mCfg.sub * mCfg.beats * 1000;
-      const playStep = () => {
-        const c = makamProgData[makamProgStep];
+
+      const scheduleNextMakamBar = () => {
+        if (!makamProgRunning || myGen !== makamBackGen) return;
+        const c = makamProgData[makamProgStep % Math.max(1, makamProgData.length)];
         if (!c) return;
+        const opts = getMakamOpts();
+        const bpm = Number((document.getElementById('makam-prog-bpm') || {}).value) || 84;
+        const mCfg = BACKING_METERS[opts.meter] || BACKING_METERS['4/4'];
+        const barMs = (60 / bpm) * mCfg.sub * mCfg.beats * 1000;
         document.querySelectorAll('.mchord-card').forEach((el, i) => {
-          el.classList.toggle('ring-2', i === makamProgStep);
-          el.classList.toggle('ring-jakleo-gold', i === makamProgStep);
+          el.classList.toggle('ring-2', i === (makamProgStep % makamProgData.length));
+          el.classList.toggle('ring-jakleo-gold', i === (makamProgStep % makamProgData.length));
         });
-        playRichBackingBar(c.midis, bpm, getMakamOpts());
+        playRichBackingBar(c.midis, bpm, opts);
         makamProgStep = (makamProgStep + 1) % makamProgData.length;
+        makamProgTimer = setTimeout(scheduleNextMakamBar, barMs);
       };
-      playStep();
-      makamProgTimer = setInterval(playStep, barMs);
+      scheduleNextMakamBar();
     }
 
     // --- 7B. STANDART & MAKAMSAL (KOMA) ENSTRÜMANA ÖZEL PARMAK POZİSYONLARI ---
@@ -4364,21 +4499,43 @@
       }));
       document.getElementById('menu-close-btn').addEventListener('click', closeStudioMenu);
       document.getElementById('studio-menu-backdrop').addEventListener('click', closeStudioMenu);
+      document.getElementById('active-audio-stop-btn').addEventListener('click', () => {
+        stopAllActiveAudio(false);
+        showToast('Tüm altyapı ve sesler durduruldu.', 'info');
+      });
+      document.getElementById('tab-switch-keep-btn').addEventListener('click', () => {
+        document.getElementById('tab-switch-audio-modal').classList.add('hidden');
+        if (pendingTabTarget) { const next = pendingTabTarget; pendingTabTarget = null; applyTabSwitch(next); }
+      });
+      document.getElementById('tab-switch-stop-btn').addEventListener('click', () => {
+        document.getElementById('tab-switch-audio-modal').classList.add('hidden');
+        stopAllActiveAudio(true);
+        if (pendingTabTarget) { const next = pendingTabTarget; pendingTabTarget = null; applyTabSwitch(next); }
+      });
       document.querySelectorAll('.quick-pill').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.quickTab)));
 
       // Makam canlı eşlik kontrolleri
       document.getElementById('makam-prog-toggle-btn').addEventListener('click', toggleMakamBacking);
-      ['makam-back-inst', 'makam-back-style', 'makam-back-meter'].forEach(id => {
+      ['makam-back-inst', 'makam-back-style', 'makam-back-meter', 'makam-back-drums'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('change', () => { if (makamProgRunning) { stopMakamBacking(); toggleMakamBacking(); } });
+        if (el) el.addEventListener('change', () => {
+          if (makamProgRunning) {
+            updateActiveAudioBanner();
+            showToast('Yeni ayar ölçü sonunda temiz şekilde devreye girecek.', 'info');
+          }
+        });
       });
-      ['scale-back-inst', 'scale-back-style', 'scale-back-meter'].forEach(id => {
+      ['scale-back-inst', 'scale-back-style', 'scale-back-meter', 'scale-back-drums'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.addEventListener('change', () => { if (state.progPlaying) { toggleProgression(); toggleProgression(); } });
+        if (el) el.addEventListener('change', () => {
+          if (state.progPlaying) {
+            updateActiveAudioBanner();
+            showToast('Yeni ayar ölçü sonunda temiz şekilde devreye girecek.', 'info');
+          }
+        });
       });
       document.getElementById('makam-prog-bpm').addEventListener('input', e => {
         document.getElementById('makam-prog-bpm-val').textContent = e.target.value;
-        if (makamProgRunning) { stopMakamBacking(); toggleMakamBacking(); }
       });
 
       // Parmak pozisyonu
@@ -4457,7 +4614,7 @@
         btn.className = 'hlesson-btn w-full text-left p-3.5 rounded-xl bg-jakleo-gold/10 border border-jakleo-gold/50 transition';
         document.getElementById('harmony-active-tip').innerHTML = hTips[btn.dataset.hlesson];
       }));
-      document.getElementById('prog-select').addEventListener('change', e => { state.progKey = e.target.value; if (state.progPlaying) { toggleProgression(); toggleProgression(); } else renderProgressionChords(); });
+      document.getElementById('prog-select').addEventListener('change', e => { state.progKey = e.target.value; state.activeProgChords = buildDynamicProgression(Number(state.scaleRoot), state.scaleType, state.progKey); renderProgressionChords(); if (state.progPlaying) showToast('Yeni akor yürüyüşü ölçü sonunda devreye girecek.', 'info'); });
       document.getElementById('prog-play-btn').addEventListener('click', toggleProgression);
       document.querySelectorAll('.pattern-btn').forEach(btn => btn.addEventListener('click', () => {
         state.scalePattern = btn.dataset.pattern;
@@ -4476,7 +4633,7 @@
       document.getElementById('prog-bpm-slider').addEventListener('input', e => {
         state.progBpm = Number(e.target.value);
         document.getElementById('prog-bpm-label').textContent = `${state.progBpm} BPM`;
-        if (state.progPlaying) { toggleProgression(); toggleProgression(); }
+        
       });
 
       document.querySelectorAll('.ear-stage-btn').forEach(btn => btn.addEventListener('click', () => {
